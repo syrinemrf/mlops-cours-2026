@@ -59,6 +59,9 @@ dérivé. C'est une recommandation ; la gate n'a pas été modifiée.
 
 ![Dashboard du test A/B](dashboard.png)
 
+Capture prise juste après un redémarrage du routeur : les résultats sont conservés. La latence est
+vide, car aucune nouvelle requête n'a été envoyée.
+
 ## Limites
 
 Profils synthétiques rejoués en une fois, alors que la règle prévoit 14 jours en réel. La vérité
