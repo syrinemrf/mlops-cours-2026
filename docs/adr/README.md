@@ -40,3 +40,4 @@ pour le socle (une seule suffit, mais choisissez une vraie décision) :
 | [0004](0004-isolate-train-only-diagnostics.md) | Diagnostics train-only indépendants | Mis en œuvre, revue GitHub en attente | Socle M1 | @syrinemrf, contributions source Aziz |
 | [0005](0005-data-drift-vs-concept-drift.md) | Data drift ≠ concept drift (gate de drift) | Mis en œuvre, revue du binôme en attente | Socle M3 | @syrinemrf |
 | [0006](0006-modele-onnx-versionne-dans-git.md) | Modèle ONNX versionné dans Git (exception) | Proposé, revue du binôme en attente | Socle M6 | @MohamedAzizKouch |
+| [0007](0007-ab-test.md) | Test A/B pour décider entre deux modèles | Proposé, revue du binôme en attente | Extension `ext/ab-test` | @syrinemrf |
