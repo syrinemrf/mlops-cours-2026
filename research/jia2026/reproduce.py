@@ -9,6 +9,7 @@ non sur les 441 lignes du test.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import time
 import warnings
@@ -20,6 +21,7 @@ from common import (
     AUTHOR_BEST,
     AUTHOR_XGB,
     GRIDS,
+    OUT,
     SEED,
     encode,
     load_source,
@@ -89,9 +91,14 @@ def main() -> int:
     last_fold = list(folds.split(X_train, y_train))[-1][0]
     result = {"source_sha256": sha256(args.source), "author_xgboost": AUTHOR_XGB, "models": {}}
 
+    # Sans --grids, la recherche déjà faite est conservée dans le rapport
+    done = OUT / "reproduction.json"
+    previous = json.loads(done.read_text())["models"] if done.exists() else {}
+    kept = ("best_params_refound", "same_params", "cv_roc_auc", "grid_seconds")
     proba = {}
     for name, best in AUTHOR_BEST.items():
-        entry = {"best_params_author": best}
+        old = previous.get(name, {})
+        entry = {"best_params_author": best} | {k: old[k] for k in kept if k in old}
         if args.grids:
             start = time.monotonic()
             grid = {f"clf__{k}": v for k, v in GRIDS[name].items()}
@@ -133,6 +140,7 @@ def main() -> int:
             "effectifs_jointure_defectueuse": wrong.value_counts().to_dict(),
             "effectifs_reels": right.value_counts().to_dict(),
             "rappel_jointure_defectueuse": recall_by_group(wrong, y_test, released),
+            "rappel_jointure_corrigee_seule": recall_by_group(right, y_test, released),
             "rappel_corrige": recall_by_group(right, y_test, fixed),
         }
     result["fairness"] = audit

@@ -1,0 +1,345 @@
+{
+  "modele": "XGBoost",
+  "traitement": "none",
+  "calibration": "sigmoid",
+  "base": 0.11927741820708096,
+  "residu_additivite_max": 3.3306690738754696e-16,
+  "groupes": {
+    "Department=Human Resources": {
+      "salaries": 19,
+      "departs_observes": 3,
+      "departs_attendus": 2.8712223809171435,
+      "reference": 2.2662709459345383,
+      "principales_contributions": {
+        "StockOptionLevel": {
+          "departs": 0.30138937829600976,
+          "erreur_type": 0.007492493387522612
+        },
+        "OverTime": {
+          "departs": -0.2937621836104276,
+          "erreur_type": 0.004049605905828098
+        },
+        "YearsSinceLastPromotion": {
+          "departs": 0.160843199812067,
+          "erreur_type": 0.0029905629877029828
+        },
+        "DistanceFromHome": {
+          "departs": -0.15043230383319883,
+          "erreur_type": 0.0031855875714185107
+        },
+        "Age": {
+          "departs": 0.13937627430589625,
+          "erreur_type": 0.003213893333752844
+        }
+      }
+    },
+    "Department=Research & Development": {
+      "salaries": 293,
+      "departs_observes": 44,
+      "departs_attendus": 41.10875513418326,
+      "reference": 34.94828353467472,
+      "principales_contributions": {
+        "StockOptionLevel": {
+          "departs": 4.0879350520438065,
+          "erreur_type": 0.05630656968524466
+        },
+        "Department": {
+          "departs": -2.5857123490832308,
+          "erreur_type": 0.019162440784769856
+        },
+        "OverTime": {
+          "departs": -2.458049949452791,
+          "erreur_type": 0.03255118229684431
+        },
+        "BusinessTravel": {
+          "departs": 1.9116115511799114,
+          "erreur_type": 0.016659754425435172
+        },
+        "DistanceFromHome": {
+          "departs": -1.8375063502288906,
+          "erreur_type": 0.025162607485963853
+        }
+      }
+    },
+    "Department=Sales": {
+      "salaries": 129,
+      "departs_observes": 24,
+      "departs_attendus": 26.63802494132863,
+      "reference": 15.386786948713445,
+      "principales_contributions": {
+        "JobRole": {
+          "departs": 3.228397998566859,
+          "erreur_type": 0.030279169814043626
+        },
+        "Department": {
+          "departs": 2.445065429111238,
+          "erreur_type": 0.012248308494189132
+        },
+        "StockOptionLevel": {
+          "departs": 1.954902625532227,
+          "erreur_type": 0.03070097850732278
+        },
+        "Age": {
+          "departs": 1.5446136146093465,
+          "erreur_type": 0.019347039595345974
+        },
+        "RelationshipSatisfaction": {
+          "departs": 0.975470458506643,
+          "erreur_type": 0.015347559540860008
+        }
+      }
+    },
+    "JobRole=Healthcare Representative": {
+      "salaries": 36,
+      "departs_observes": 4,
+      "departs_attendus": 4.126176410349797,
+      "reference": 4.293987055454915,
+      "principales_contributions": {
+        "MonthlyIncome": {
+          "departs": -0.7407666565572095,
+          "erreur_type": 0.007802358609557583
+        },
+        "StockOptionLevel": {
+          "departs": 0.6650597455037304,
+          "erreur_type": 0.008483210037372005
+        },
+        "NumCompaniesWorked": {
+          "departs": 0.5230624348674502,
+          "erreur_type": 0.008933831546212712
+        },
+        "OverTime": {
+          "departs": -0.4495154177955376,
+          "erreur_type": 0.009077397017461812
+        },
+        "RelationshipSatisfaction": {
+          "departs": 0.37129539194965583,
+          "erreur_type": 0.004690629697927919
+        }
+      }
+    },
+    "JobRole=Human Resources": {
+      "salaries": 15,
+      "departs_observes": 3,
+      "departs_attendus": 2.569233229543923,
+      "reference": 1.7891612731062143,
+      "principales_contributions": {
+        "StockOptionLevel": {
+          "departs": 0.27338441965045046,
+          "erreur_type": 0.006748345821385871
+        },
+        "MonthlyIncome": {
+          "departs": 0.26378963248237935,
+          "erreur_type": 0.0036196058470774916
+        },
+        "OverTime": {
+          "departs": -0.16997394737356109,
+          "erreur_type": 0.003539874832319806
+        },
+        "Age": {
+          "departs": 0.15001128290269683,
+          "erreur_type": 0.003235104605753344
+        },
+        "JobInvolvement": {
+          "departs": -0.12405263013380166,
+          "erreur_type": 0.0014196034464514183
+        }
+      }
+    },
+    "JobRole=Laboratory Technician": {
+      "salaries": 77,
+      "departs_observes": 14,
+      "departs_attendus": 16.98676252675809,
+      "reference": 9.184361201945235,
+      "principales_contributions": {
+        "JobRole": {
+          "departs": 3.3673460029605704,
+          "erreur_type": 0.022487481648334823
+        },
+        "MonthlyIncome": {
+          "departs": 2.4888192488779697,
+          "erreur_type": 0.013510186659069532
+        },
+        "OverTime": {
+          "departs": -1.8015125668560048,
+          "erreur_type": 0.01789106114384285
+        },
+        "StockOptionLevel": {
+          "departs": 1.3282511453828083,
+          "erreur_type": 0.016060524121296063
+        },
+        "TotalWorkingYears": {
+          "departs": 1.2223573934382064,
+          "erreur_type": 0.017158079121534404
+        }
+      }
+    },
+    "JobRole=Manager": {
+      "salaries": 28,
+      "departs_observes": 1,
+      "departs_attendus": 1.270576754464385,
+      "reference": 3.339767709798267,
+      "principales_contributions": {
+        "MonthlyIncome": {
+          "departs": -1.2220993053491773,
+          "erreur_type": 0.012527805364735438
+        },
+        "OverTime": {
+          "departs": -0.6822381866443047,
+          "erreur_type": 0.007309527974341556
+        },
+        "YearsSinceLastPromotion": {
+          "departs": 0.3913319829199539,
+          "erreur_type": 0.004934640351604848
+        },
+        "TotalWorkingYears": {
+          "departs": -0.3672514676454922,
+          "erreur_type": 0.007054354230355799
+        },
+        "DistanceFromHome": {
+          "departs": -0.2924543070830276,
+          "erreur_type": 0.005363508520669598
+        }
+      }
+    },
+    "JobRole=Manufacturing Director": {
+      "salaries": 44,
+      "departs_observes": 4,
+      "departs_attendus": 3.964438408398707,
+      "reference": 5.248206401111562,
+      "principales_contributions": {
+        "MonthlyIncome": {
+          "departs": -0.88341731296418,
+          "erreur_type": 0.011220806406371454
+        },
+        "NumCompaniesWorked": {
+          "departs": 0.5203948154707546,
+          "erreur_type": 0.009643589628948538
+        },
+        "StockOptionLevel": {
+          "departs": 0.45620635178226165,
+          "erreur_type": 0.010066867147675785
+        },
+        "Department": {
+          "departs": -0.4075182597431289,
+          "erreur_type": 0.00312473804989379
+        },
+        "YearsWithCurrManager": {
+          "departs": -0.35734567197154016,
+          "erreur_type": 0.0068807527801603135
+        }
+      }
+    },
+    "JobRole=Research Director": {
+      "salaries": 26,
+      "departs_observes": 1,
+      "departs_attendus": 1.1797873389332025,
+      "reference": 3.101212873384105,
+      "principales_contributions": {
+        "MonthlyIncome": {
+          "departs": -1.0873211886698935,
+          "erreur_type": 0.012334359824267518
+        },
+        "OverTime": {
+          "departs": -0.4615833409090542,
+          "erreur_type": 0.005291208104244886
+        },
+        "NumCompaniesWorked": {
+          "departs": 0.3837843262031315,
+          "erreur_type": 0.007861806998408662
+        },
+        "YearsSinceLastPromotion": {
+          "departs": 0.34329682947676543,
+          "erreur_type": 0.006730577536754518
+        },
+        "JobRole": {
+          "departs": -0.31007002671177897,
+          "erreur_type": 0.008465130770593144
+        }
+      }
+    },
+    "JobRole=Research Scientist": {
+      "salaries": 97,
+      "departs_observes": 21,
+      "departs_attendus": 14.415095682662757,
+      "reference": 11.569909566086853,
+      "principales_contributions": {
+        "JobRole": {
+          "departs": -4.200952351363952,
+          "erreur_type": 0.03231113760081038
+        },
+        "MonthlyIncome": {
+          "departs": 1.810963877855376,
+          "erreur_type": 0.024842652976439658
+        },
+        "StockOptionLevel": {
+          "departs": 1.6131243339390968,
+          "erreur_type": 0.022402505218699513
+        },
+        "Age": {
+          "departs": 1.1864965066878317,
+          "erreur_type": 0.014561673849695821
+        },
+        "RelationshipSatisfaction": {
+          "departs": 1.0813105972877632,
+          "erreur_type": 0.010027626309872922
+        }
+      }
+    },
+    "JobRole=Sales Executive": {
+      "salaries": 87,
+      "departs_observes": 12,
+      "departs_attendus": 14.498743110976314,
+      "reference": 10.377135384016043,
+      "principales_contributions": {
+        "JobRole": {
+          "departs": 2.142444498338679,
+          "erreur_type": 0.02260739777966035
+        },
+        "Department": {
+          "departs": 1.6651801718743728,
+          "erreur_type": 0.008353338738391784
+        },
+        "MonthlyIncome": {
+          "departs": -1.6549899113505506,
+          "erreur_type": 0.0214108727645924
+        },
+        "StockOptionLevel": {
+          "departs": 1.1294336284965376,
+          "erreur_type": 0.023207861689670505
+        },
+        "YearsWithCurrManager": {
+          "departs": -0.8391375769483632,
+          "erreur_type": 0.011795472731250011
+        }
+      }
+    },
+    "JobRole=Sales Representative": {
+      "salaries": 31,
+      "departs_observes": 11,
+      "departs_attendus": 11.607188994341861,
+      "reference": 3.69759996441951,
+      "principales_contributions": {
+        "MonthlyIncome": {
+          "departs": 1.898437778604917,
+          "erreur_type": 0.010221363110761448
+        },
+        "JobRole": {
+          "departs": 1.0936655272189786,
+          "erreur_type": 0.008067171454362433
+        },
+        "Age": {
+          "departs": 1.0163084234250745,
+          "erreur_type": 0.009750556534930196
+        },
+        "StockOptionLevel": {
+          "departs": 0.8456286956635273,
+          "erreur_type": 0.012601426100465433
+        },
+        "TotalWorkingYears": {
+          "departs": 0.7273923775384842,
+          "erreur_type": 0.008600250290255915
+        }
+      }
+    }
+  }
+}

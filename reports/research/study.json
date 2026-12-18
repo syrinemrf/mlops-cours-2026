@@ -1,0 +1,369 @@
+{
+  "variantes": {
+    "LogisticRegression/none/isotonic": {
+      "roc_auc": 0.8277857340848194,
+      "average_precision": 0.6009567154752714,
+      "brier": 0.09374969517761472,
+      "log_loss": 0.3344861698640663,
+      "attendus_sur_observes": 0.9793704160079149,
+      "erreur_effectif_JobRole": 0.01035783449649762,
+      "erreur_effectif_Department": 0.003895909937937295,
+      "erreur_effectif_Age": 0.015639502292576886
+    },
+    "LogisticRegression/none/raw": {
+      "roc_auc": 0.8348150885802184,
+      "average_precision": 0.6224978073621322,
+      "brier": 0.0964463179895797,
+      "log_loss": 0.32979624491950965,
+      "attendus_sur_observes": 1.1696802374004471,
+      "erreur_effectif_JobRole": 0.027356609703337417,
+      "erreur_effectif_Department": 0.027356609703337424,
+      "erreur_effectif_Age": 0.03183165383171418
+    },
+    "LogisticRegression/none/sigmoid": {
+      "roc_auc": 0.8349836254067984,
+      "average_precision": 0.6229970434628298,
+      "brier": 0.09380644378399931,
+      "log_loss": 0.3244061767208075,
+      "attendus_sur_observes": 0.974172889185845,
+      "erreur_effectif_JobRole": 0.008335756696610477,
+      "erreur_effectif_Department": 0.004314298998058457,
+      "erreur_effectif_Age": 0.018233713884311362
+    },
+    "LogisticRegression/smote/isotonic": {
+      "roc_auc": 0.8240026384140771,
+      "average_precision": 0.5798022842901971,
+      "brier": 0.09649432262041036,
+      "log_loss": 0.3423537854623857,
+      "attendus_sur_observes": 1.0173457468571936,
+      "erreur_effectif_JobRole": 0.008088381912563208,
+      "erreur_effectif_Department": 0.0048159032171507824,
+      "erreur_effectif_Age": 0.017684562039969803
+    },
+    "LogisticRegression/smote/raw": {
+      "roc_auc": 0.8312270507595279,
+      "average_precision": 0.6042377863657721,
+      "brier": 0.16682552753086444,
+      "log_loss": 0.5021169470523714,
+      "attendus_sur_observes": 2.4458623905420906,
+      "erreur_effectif_JobRole": 0.23310842623025546,
+      "erreur_effectif_Department": 0.23310842623025552,
+      "erreur_effectif_Age": 0.23310842623025552
+    },
+    "LogisticRegression/smote/sigmoid": {
+      "roc_auc": 0.8304536634944101,
+      "average_precision": 0.6010492433932662,
+      "brier": 0.096470138897364,
+      "log_loss": 0.3297446414661251,
+      "attendus_sur_observes": 1.0039848227294357,
+      "erreur_effectif_JobRole": 0.008241787494698486,
+      "erreur_effectif_Department": 0.0034838107685440586,
+      "erreur_effectif_Age": 0.0199005754231722
+    },
+    "LogisticRegression/weight/isotonic": {
+      "roc_auc": 0.8270876323056864,
+      "average_precision": 0.5875195929970455,
+      "brier": 0.09554111058965664,
+      "log_loss": 0.3403452425727995,
+      "attendus_sur_observes": 1.0134159493197878,
+      "erreur_effectif_JobRole": 0.0110177344853546,
+      "erreur_effectif_Department": 0.005677500572665918,
+      "erreur_effectif_Age": 0.017192755564754827
+    },
+    "LogisticRegression/weight/raw": {
+      "roc_auc": 0.8321381762433226,
+      "average_precision": 0.6029373165803018,
+      "brier": 0.17581096522229203,
+      "log_loss": 0.5247310192335515,
+      "attendus_sur_observes": 2.587606712753151,
+      "erreur_effectif_JobRole": 0.25596108226020187,
+      "erreur_effectif_Department": 0.25596108226020187,
+      "erreur_effectif_Age": 0.25596108226020187
+    },
+    "LogisticRegression/weight/sigmoid": {
+      "roc_auc": 0.8324932157510925,
+      "average_precision": 0.6072606593768239,
+      "brier": 0.09559239784663298,
+      "log_loss": 0.3268945651401906,
+      "attendus_sur_observes": 1.0024050076999382,
+      "erreur_effectif_JobRole": 0.00777157451546298,
+      "erreur_effectif_Department": 0.003527008399126169,
+      "erreur_effectif_Age": 0.019389101205706843
+    },
+    "XGBoost/none/isotonic": {
+      "roc_auc": 0.8158564066237539,
+      "average_precision": 0.5671624363405008,
+      "brier": 0.09843618485718973,
+      "log_loss": 0.3391831314949103,
+      "attendus_sur_observes": 1.0375823679051994,
+      "erreur_effectif_JobRole": 0.020952124229860397,
+      "erreur_effectif_Department": 0.012658306489521194,
+      "erreur_effectif_Age": 0.006158274999300183
+    },
+    "XGBoost/none/raw": {
+      "roc_auc": 0.8165224265196547,
+      "average_precision": 0.5748160792902709,
+      "brier": 0.09870601713335342,
+      "log_loss": 0.34104402213133855,
+      "attendus_sur_observes": 0.8713061720382912,
+      "erreur_effectif_JobRole": 0.024572617082359555,
+      "erreur_effectif_Department": 0.020748596753010197,
+      "erreur_effectif_Age": 0.020748596753010197
+    },
+    "XGBoost/none/sigmoid": {
+      "roc_auc": 0.8205741544926614,
+      "average_precision": 0.5806030541213123,
+      "brier": 0.09818552032169801,
+      "log_loss": 0.33191265243330237,
+      "attendus_sur_observes": 1.0410799972056028,
+      "erreur_effectif_JobRole": 0.020345002908069162,
+      "erreur_effectif_Department": 0.011937031656685011,
+      "erreur_effectif_Age": 0.0073960648264617904
+    },
+    "XGBoost/smote/isotonic": {
+      "roc_auc": 0.799338514343596,
+      "average_precision": 0.5437205258117338,
+      "brier": 0.10230154904832488,
+      "log_loss": 0.35522776867072936,
+      "attendus_sur_observes": 1.0202288472364787,
+      "erreur_effectif_JobRole": 0.01722312263485526,
+      "erreur_effectif_Department": 0.0045143366924354006,
+      "erreur_effectif_Age": 0.010652311074667844
+    },
+    "XGBoost/smote/raw": {
+      "roc_auc": 0.8063071271400755,
+      "average_precision": 0.5600306564593563,
+      "brier": 0.10258282038421834,
+      "log_loss": 0.3567759230776178,
+      "attendus_sur_observes": 1.0283249280074005,
+      "erreur_effectif_JobRole": 0.013668901883142296,
+      "erreur_effectif_Department": 0.010493770940634547,
+      "erreur_effectif_Age": 0.010793103456094565
+    },
+    "XGBoost/smote/sigmoid": {
+      "roc_auc": 0.8064889244783915,
+      "average_precision": 0.5595932668148916,
+      "brier": 0.10151788068842293,
+      "log_loss": 0.3425582212955671,
+      "attendus_sur_observes": 1.0290517167729898,
+      "erreur_effectif_JobRole": 0.01839304560987203,
+      "erreur_effectif_Department": 0.005774062845599054,
+      "erreur_effectif_Age": 0.014147366936598328
+    },
+    "XGBoost/weight/isotonic": {
+      "roc_auc": 0.8121118092128903,
+      "average_precision": 0.5578946386975583,
+      "brier": 0.09989810321256895,
+      "log_loss": 0.3500129197987063,
+      "attendus_sur_observes": 1.0499684309787294,
+      "erreur_effectif_JobRole": 0.01995502588700275,
+      "erreur_effectif_Department": 0.012212828489742717,
+      "erreur_effectif_Age": 0.008492892372048123
+    },
+    "XGBoost/weight/raw": {
+      "roc_auc": 0.808146916203832,
+      "average_precision": 0.5653601191833482,
+      "brier": 0.10843991192473787,
+      "log_loss": 0.37904613363758266,
+      "attendus_sur_observes": 1.1940178022002015,
+      "erreur_effectif_JobRole": 0.03267514499137435,
+      "erreur_effectif_Department": 0.031280421171052904,
+      "erreur_effectif_Age": 0.0318283374543788
+    },
+    "XGBoost/weight/sigmoid": {
+      "roc_auc": 0.8170699573268176,
+      "average_precision": 0.5742662313558835,
+      "brier": 0.09944423830127902,
+      "log_loss": 0.33553319721036107,
+      "attendus_sur_observes": 1.0579798067275934,
+      "erreur_effectif_JobRole": 0.020406174430389744,
+      "erreur_effectif_Department": 0.012187892827767622,
+      "erreur_effectif_Age": 0.010654048627939759
+    },
+    "prevalence": {
+      "brier": 0.1352311536859642,
+      "erreur_effectif_JobRole": 0.06519505761488269,
+      "erreur_effectif_Department": 0.02984589754269052,
+      "erreur_effectif_Age": 0.05138414549493265
+    }
+  },
+  "hypotheses_principales": {
+    "H1": {
+      "diff": 0.010903715199217259,
+      "ic95": [
+        -0.0020899823397655154,
+        0.016999939945017452
+      ],
+      "p": 0.12,
+      "p_holm": 0.36,
+      "soutenue": false
+    },
+    "H2": {
+      "diff": 0.0047241437267297355,
+      "ic95": [
+        -0.004621723837591487,
+        0.010025275085241479
+      ],
+      "p": 0.434,
+      "p_holm": 0.434,
+      "soutenue": false
+    },
+    "H3": {
+      "diff": 0.02905930703184354,
+      "ic95": [
+        -0.012731443855790718,
+        0.0708500579194778
+      ],
+      "p": 0.16188571719753292,
+      "p_holm": 0.36,
+      "soutenue": false
+    }
+  },
+  "contrastes_erreur_effectif_JobRole": {
+    "XGBoost: none/raw - smote/raw": {
+      "diff": 0.010903715199217259,
+      "ic95": [
+        -0.0020899823397655154,
+        0.016999939945017452
+      ],
+      "p": 0.12,
+      "p_holm": 0.36,
+      "soutenue": false
+    },
+    "XGBoost: smote/sigmoid - smote/raw": {
+      "diff": 0.0047241437267297355,
+      "ic95": [
+        -0.004621723837591487,
+        0.010025275085241479
+      ],
+      "p": 0.434,
+      "p_holm": 0.434,
+      "soutenue": false
+    },
+    "XGBoost: none/sigmoid - none/raw": {
+      "diff": -0.004227614174290392,
+      "ic95": [
+        -0.013685219830675317,
+        0.004578734420127261
+      ],
+      "p": 0.281
+    },
+    "XGBoost: weight/raw - smote/raw": {
+      "diff": 0.01900624310823205,
+      "ic95": [
+        0.005969753687062646,
+        0.02519319371879191
+      ],
+      "p": 0.002
+    },
+    "LogisticRegression: none/raw - smote/raw": {
+      "diff": -0.20575181652691804,
+      "ic95": [
+        -0.20931306429661914,
+        -0.19082146096903344
+      ],
+      "p": 0.001
+    },
+    "LogisticRegression: smote/sigmoid - smote/raw": {
+      "diff": -0.22486663873555698,
+      "ic95": [
+        -0.2283865989642072,
+        -0.19940491739933466
+      ],
+      "p": 0.001
+    },
+    "LogisticRegression: none/sigmoid - none/raw": {
+      "diff": -0.01902085300672694,
+      "ic95": [
+        -0.02295213801885537,
+        -0.003692200145556289
+      ],
+      "p": 0.009
+    },
+    "LogisticRegression: weight/raw - smote/raw": {
+      "diff": 0.022852656029946405,
+      "ic95": [
+        0.020691764622426705,
+        0.024782080152084152
+      ],
+      "p": 0.001
+    },
+    "LR none/raw - XGB none/raw": {
+      "diff": 0.002783992620977862,
+      "ic95": [
+        -0.009734271987080153,
+        0.014547638133957912
+      ],
+      "p": 0.804
+    }
+  },
+  "stabilite_shap": {
+    "LogisticRegression/none": {
+      "spearman_moyen": 0.8689514523050715,
+      "jaccard_top5": 0.49573934837092737,
+      "top5_moyen": [
+        "OverTime",
+        "JobRole",
+        "MaritalStatus",
+        "EnvironmentSatisfaction",
+        "JobSatisfaction"
+      ]
+    },
+    "LogisticRegression/smote": {
+      "spearman_moyen": 0.8315698942343672,
+      "jaccard_top5": 0.6540726817042608,
+      "top5_moyen": [
+        "OverTime",
+        "JobRole",
+        "MaritalStatus",
+        "EnvironmentSatisfaction",
+        "JobSatisfaction"
+      ]
+    },
+    "LogisticRegression/weight": {
+      "spearman_moyen": 0.8523037292898543,
+      "jaccard_top5": 0.587593984962406,
+      "top5_moyen": [
+        "OverTime",
+        "JobRole",
+        "MaritalStatus",
+        "EnvironmentSatisfaction",
+        "JobSatisfaction"
+      ]
+    },
+    "XGBoost/none": {
+      "spearman_moyen": 0.8386722088870674,
+      "jaccard_top5": 0.6004385964912281,
+      "top5_moyen": [
+        "OverTime",
+        "StockOptionLevel",
+        "MonthlyIncome",
+        "EnvironmentSatisfaction",
+        "DistanceFromHome"
+      ]
+    },
+    "XGBoost/smote": {
+      "spearman_moyen": 0.883287863708214,
+      "jaccard_top5": 0.49087301587301585,
+      "top5_moyen": [
+        "OverTime",
+        "JobSatisfaction",
+        "EnvironmentSatisfaction",
+        "StockOptionLevel",
+        "EducationField"
+      ]
+    },
+    "XGBoost/weight": {
+      "spearman_moyen": 0.8396112639775188,
+      "jaccard_top5": 0.607017543859649,
+      "top5_moyen": [
+        "OverTime",
+        "MonthlyIncome",
+        "StockOptionLevel",
+        "NumCompaniesWorked",
+        "EnvironmentSatisfaction"
+      ]
+    }
+  },
+  "accord_xgboost_logistique_spearman": 0.492702066166264
+}
