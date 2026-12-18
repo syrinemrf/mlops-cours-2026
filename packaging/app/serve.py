@@ -3,6 +3,9 @@
 Le schéma d'entrée est construit à partir de dataset.yaml : aucune colonne n'est écrite
 ici, changer de dataset ne demande aucune modification de ce fichier.
 
+Le modèle servi est celui de packaging/model/ (versionné dans Git depuis le Lab 6,
+voir ADR-0006) : la CI l'embarque dans l'image, puis Argo CD la déploie.
+
 Lancement local (depuis la racine du repo) :
     uv run python -m uvicorn app.serve:app --app-dir packaging --port 8000
 """
