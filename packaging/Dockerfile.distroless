@@ -1,0 +1,70 @@
+# Image de serving DURCIE (Lab 8) : même API, même modèle que packaging/Dockerfile (Lab 4),
+# sans shell ni gestionnaire de paquets, utilisateur non-root. Contexte = RACINE du repo :
+#   docker build -f packaging/Dockerfile.distroless -t scoring-api:distroless .
+#
+# Écart avec l'énoncé : dhi.io/python:3.12-debian13 demande un compte Docker. On part de
+# gcr.io/distroless/cc-debian13 (libre) et on y copie le Python 3.12 officiel (même
+# interpréteur que le projet, donc mêmes wheels cp312) avec ses seules bibliothèques.
+# Les fiches dpkg de ces bibliothèques sont copiées dans status.d : sans elles, Trivy ne
+# les verrait pas et compterait trop peu de vulnérabilités.
+
+# --- Stage 1 : builder ------------------------------------------------------------------
+FROM python:3.12-slim-trixie AS builder
+COPY packaging/requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir --target=/deps -r /tmp/requirements.txt
+RUN set -eu; \
+    cd /usr/local/lib/python3.12; \
+    rm -rf site-packages/* ensurepip idlelib tkinter turtledemo test config-3.12-*; \
+    mkdir -p /rootfs/usr/local/bin /rootfs/usr/local/lib /rootfs/opt/libs \
+             /rootfs/var/lib/dpkg/status.d; \
+    cp -a /usr/local/lib/python3.12 /rootfs/usr/local/lib/; \
+    cp -a /usr/local/lib/libpython3.12.so* /rootfs/usr/local/lib/; \
+    cp /usr/local/bin/python3.12 /rootfs/usr/local/bin/python; \
+    find /usr/local/lib/python3.12/lib-dynload /deps -name '*.so*' -type f \
+      -exec ldd {} + 2>/dev/null | awk '$3 ~ "^/(usr/)?lib/" {print $3}' | sort -u \
+      | grep -vE '/(libc|libm|libdl|libpthread|librt|libutil|libgcc_s|libstdc\+\+)\.so' \
+      | while read -r lib; do \
+          cp -L "$lib" /rootfs/opt/libs/; \
+          real=$(readlink -f "$lib"); \
+          pkg=$(dpkg -S "$real" 2>/dev/null || dpkg -S "${real#/usr}"); \
+          pkg=${pkg%%:*}; dpkg -s "$pkg" > "/rootfs/var/lib/dpkg/status.d/$pkg"; \
+        done
+
+# --- Stage 2 : runtime distroless (pas de shell, pas d'apt) -------------------------------
+FROM gcr.io/distroless/cc-debian13:nonroot AS runtime
+WORKDIR /app
+COPY --from=builder /rootfs/ /
+COPY --from=builder /deps /deps
+ENV PATH="/usr/local/bin" \
+    LD_LIBRARY_PATH="/usr/local/lib:/opt/libs" \
+    PYTHONPATH="/deps" \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+# Même arborescence que le repo (et que l'image du Lab 4)
+COPY dataset.yaml ./
+COPY src/__init__.py src/dataset_config.py src/
+COPY packaging/app/__init__.py packaging/app/serve.py packaging/app/
+COPY packaging/model/model.onnx packaging/model/metadata.json packaging/model/
+
+USER 65532:65532
+EXPOSE 8000
+
+# Forme exec obligatoire : il n'y a pas de /bin/sh pour interpréter une chaîne.
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --start-interval=2s \
+    CMD ["python", "-c", \
+         "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+
+ARG VERSION=1.0.0
+ARG MODEL_VERSION=unknown
+LABEL org.opencontainers.image.title="scoring-api" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.base.name="gcr.io/distroless/cc-debian13:nonroot" \
+      mlflow.model_name="scoring-model" \
+      mlflow.model_alias="champion" \
+      mlflow.model_version="${MODEL_VERSION}"
+ENV APP_VERSION=${VERSION}
+
+ENTRYPOINT []
+CMD ["python", "-m", "uvicorn", "app.serve:app", "--app-dir", "packaging", \
+     "--host", "0.0.0.0", "--port", "8000"]
