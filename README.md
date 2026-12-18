@@ -11,7 +11,8 @@ d'un poste à l'autre, seul l'identifiant du run est commun.
 
 ## Projet en ligne
 
-Pas encore déployé. L'URL, le fournisseur et la procédure seront ajoutés ici.
+Pas encore déployé. Cible : AWS (Amazon ECS Express Mode), selon la
+[procédure](docs/deploiement-cloud.md). L'URL sera ajoutée ici.
 
 L'image publiée par la CI est autonome et écoute sur le port 8000 :
 `ghcr.io/syrinemrf/mlops-cours-2026/scoring-api:2.1.8` (modèle v9).
@@ -78,6 +79,14 @@ Limites, équité et sécurité : [model card](model-card/model-card.md).
 Travail de recherche : reproduction critique et extension de Jia (2026),
 [PR #13](https://github.com/syrinemrf/mlops-cours-2026/pull/13).
 
+## Démo
+
+Vidéo de trois minutes : à enregistrer. En attendant, les démonstrations réalisées sont décrites
+avec leurs mesures :
+
+- [du drift à la production en 17 min 59 s](reports/rapport-m6.md) ;
+- [une dérive détectée et l'alerte reçue](reports/rapport-m7.md).
+
 ## Équipe
 
 Syrine Maaref ([@syrinemrf](https://github.com/syrinemrf)) ·
@@ -85,6 +94,6 @@ Mohamed Aziz Kouch ([@MohamedAzizKouch](https://github.com/MohamedAzizKouch))
 
 ## Livrables
 
-Brouillons : [rapport](docs/rapport-brouillon.pdf), [poster](docs/poster-brouillon.pdf) (sources dans
-`docs/livrables/`). Journal : [docs/journal.md](docs/journal.md). Énoncés du cours :
+Brouillons : [rapport](docs/rapport-brouillon.pdf), [poster](docs/poster-brouillon.pdf),
+[diapositives](docs/slides-brouillon.pdf) (sources dans `docs/livrables/`). Journal : [docs/journal.md](docs/journal.md). Énoncés du cours :
 [labs/README.md](labs/README.md).

@@ -192,3 +192,12 @@ Mode d'emploi (à garder en tête du fichier) :
 - **Sécurité :** 60 → 13 vulnérabilités HIGH/CRITICAL avec l'image durcie ; droits minimaux ; secret géré par ESO.
 - **Vérifié :** check-m8 28/29 ; le dernier contrôle attend la fusion.
 - **Suite :** relecture d'Aziz ; appliquer `k8s/rbac-scoring.yaml` avant la fusion.
+
+## S19 — 2026-12-19 — Mini-projet : livrables et déploiement préparés
+
+- **Pilote :** Syrine avec assistance IA ; branche `docs/livrables` (PR #16).
+- **Fait :** README du projet, brouillons du rapport, du poster et des diapositives, script de déploiement AWS.
+- **Vérifié :** fusion des cinq branches simulée sans conflit ; 207 tests réussis sur l'ensemble.
+- **Défaut trouvé :** un test A/B échouait dans la suite complète, car Feast active un mode partagé de Prometheus. Corrigé. La CI ne lance pas les tests sur les PR empilées.
+- **Cloud :** pas encore déployé ; environ 1,47 $ par jour, donc 34 jours au plus avec 50 $.
+- **Suite :** extension d'Aziz, vidéo, déploiement, tags `j1`, `j2` et `final`.

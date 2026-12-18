@@ -57,7 +57,7 @@ code{font-size:9pt}
 <h2>5. Mise en service et cloud</h2>
 <table><tr><th>Mesure</th><th class="n">scikit-learn</th><th class="n">ONNX</th></tr><tr><td>Latence médiane d'une prédiction</td><td class="n">11,5 ms</td><td class="n">0,23 ms</td></tr><tr><td>P95</td><td class="n">16,5 ms</td><td class="n">0,57 ms</td></tr></table>
 <ul><li>Image : 1 609 Mo au départ, 411 Mo après optimisation.</li><li>Débit maximal mesuré sur le poste : 162 requêtes par seconde. Le modèle n'utilisait que 12 % d'un cœur : la limite vient du banc d'essai, pas du service.</li><li>Mise à zéro sans trafic ; le premier appel suivant prend 19,8 s.</li><li>Canary : 10,9 % du trafic mesuré pour 10 % demandés, sur 1 000 requêtes.</li></ul>
-<div class="todo"><b>À compléter — déploiement cloud.</b> Fournisseur, URL HTTPS, procédure, version renvoyée par <code>/metadata</code>, coût mensuel estimé, capture de <code>/docs</code>.</div>
+<div class="todo"><b>À compléter — déploiement cloud.</b> Cible prévue : Amazon ECS Express Mode à Paris, environ 1,47 $ par jour. À la même taille (0,25 CPU, 512 Mio), l'image répond en 87 ms en médiane, sans échec sur 300 requêtes, mais sur notre poste. Restent à ajouter : URL HTTPS, version renvoyée par <code>/metadata</code>, capture de <code>/docs</code>.</div>
 
 <h2>6. Exploitation</h2>
 <p><b>Un commit</b> lance les tests, construit l'image, la publie et met à jour l'environnement de test. <b>Une dérive</b> peut relancer l'entraînement ; le nouveau modèle n'avance que s'il passe la gate. <b>Une modification manuelle</b> du cluster a été annulée par Argo CD en 5,2 s.</p>
