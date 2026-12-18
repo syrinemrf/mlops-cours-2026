@@ -174,3 +174,12 @@ Mode d'emploi (à garder en tête du fichier) :
 - **Incident :** le webhook abandonnait le suivi à la première coupure du port-forward ; corrigé et testé, suivi du même run repris à la main.
 - **Registre :** @champion v7 → v9 (run 06f69bed), différente de la v9 du registre d'Aziz.
 - **Détails :** reports/rapport-m6.md.
+
+## S17 — 2026-12-18 — Lab 7 : monitoring
+
+- **Pilote :** Syrine avec assistance IA ; branche `lab/m7-monitoring`, test dans le namespace séparé `scoring-m7`.
+- **Démo :** 2 variables déformées, 2/27 détectées, alerte reçue en 11 min 52 s ; 0/27 sur le trafic normal.
+- **Canary :** PROMOTE sur deux révisions du même modèle ; PSI de 0,149 dû au seul hasard.
+- **Blocage :** mémoire du poste insuffisante, API Kubernetes redémarrée en boucle ; Kubeflow Pipelines et Argo CD mis en pause.
+- **Vérifié :** check-m7 14/15 ; l'échec vient du script (image Grafana sans commande `test`).
+- **Suite :** relecture d'Aziz, webhook Slack, déploiement de l'image 2.2.0 après la fusion.
