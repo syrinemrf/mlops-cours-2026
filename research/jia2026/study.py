@@ -15,7 +15,6 @@ import numpy as np
 import pandas as pd
 from common import encode, estimator, load_source, parent_of, pipeline
 from joblib import Parallel, delayed
-from scipy.special import logit
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_val_predict
@@ -45,7 +44,8 @@ def build(name: str, treatment: str, y, seed: int):
 
 
 def _logit(p):
-    return logit(np.clip(p, 1e-6, 1 - 1e-6))
+    p = np.clip(p, 1e-6, 1 - 1e-6)
+    return np.log(p / (1 - p))
 
 
 def fit_calibrators(p, y) -> dict:
@@ -126,10 +126,12 @@ def main() -> int:
     parser.add_argument("--jobs", type=int, default=3)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
+    from study import run_fold as task
+
     X, y = encode(load_source(args.source))
     assert estimator("XGBoost").n_jobs == 1  # le parallélisme est porté par les plis
     Parallel(n_jobs=args.jobs)(
-        delayed(run_fold)(X, y, r, f, args.out) for r in range(REPEATS) for f in range(FOLDS)
+        delayed(task)(X, y, r, f, args.out) for r in range(REPEATS) for f in range(FOLDS)
     )
     return 0
 
