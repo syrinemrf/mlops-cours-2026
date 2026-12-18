@@ -1,0 +1,16 @@
+# Expérience A/B : tout est fixé AVANT le test (voir docs/adr/0007-ab-test.md).
+name: champion-v9-contre-v7
+salt: ab-2026-12            # changer le sel = nouvelle affectation
+share_b: 0.5                # part des unités envoyées vers B
+arms:
+  A: {url: "http://scoring-a:8000", description: "v9, champion issu du ré-entraînement continu"}
+  B: {url: "http://scoring-b:8000", description: "v7, champion précédent"}
+decision:
+  # Coût métier moyen par profil : coûts lus dans dataset.yaml, jamais ici.
+  metric: business_cost
+  alpha: 0.05
+  power: 0.80
+  # Plus petit écart de coût par profil qui ferait changer de modèle
+  minimum_detectable_effect: 0.03
+  min_days: 14              # durée minimale en réel, même si la taille est atteinte
+  srm_alpha: 0.001          # alerte si la répartition A/B observée est anormale
