@@ -165,3 +165,12 @@ Mode d'emploi (à garder en tête du fichier) :
 - **Canary :** image 2.0.0 (nouveau tag, route /version, digest de 1.0.0 inchangé). Mesure à 10 % : 891/109 sur 1 000 requêtes. Prédictions identiques sur 50 lignes, puis promotion à 100 % (200/200 en 2.0.0).
 - **Vérifié :** check-m5 14/14 (via `bash`) ; 155 tests ; lint vert ; dvc à jour ; registre inchangé (@champion v7, @challenger v8). Preuves exportées, puis ISVC et namespace `scoring` supprimés ; KServe laissé installé. Étape optionnelle Triton/BentoML non réalisée (ni écriture S3, ni secret).
 - **Points ouverts :** capacité réelle du service non mesurée hors du goulot du poste ; revue d'Aziz en attente ; PR empilée, à fusionner après #5.
+
+## S16 — 2026-12-18 — Lab 6 : CI/CD/CT
+
+- **Pilotes :** Aziz pour la CI et GitOps (PR #9) ; Syrine, avec assistance IA, pour le CT et la démo (PR #10).
+- **Cycle réel :** dérive simulée 4/31 colonnes → pipeline KFP → v9 promue (coût 36 contre 52 pour la v7 sur le même test) → image 2.1.8 → staging → canary 10 % → prod à 100 %. 17 min 59 s de la détection au commit de promotion, dont 10 min 13 s de pipeline.
+- **À retenir :** la v9 a un rappel plus faible (0,38 contre 0,55) ; la décision dépend des coûts 1:1, provisoires.
+- **Incident :** le webhook abandonnait le suivi à la première coupure du port-forward ; corrigé et testé, suivi du même run repris à la main.
+- **Registre :** @champion v7 → v9 (run 06f69bed), différente de la v9 du registre d'Aziz.
+- **Détails :** reports/rapport-m6.md.

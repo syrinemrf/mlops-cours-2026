@@ -111,3 +111,27 @@ def test_webhook_alertmanager(webhook):
     assert r.json()["status"] == "skipped"
     r = client.post("/alertmanager", json={"alerts": [alert]}, headers=AUTH)
     assert r.status_code == 202 and r.json()["run_id"] == "run-42"
+
+
+def test_suivi_survit_a_une_coupure_de_kfp(monkeypatch):
+    """Le port-forward tombe deux fois : le suivi reprend au lieu d'abandonner le run."""
+    import kfp
+    from urllib3.exceptions import MaxRetryError
+
+    from pipelines import trigger_ct
+
+    appels = []
+
+    class FauxClient:
+        def __init__(self, host):
+            pass
+
+        def wait_for_run_completion(self, run_id, timeout):
+            appels.append(run_id)
+            if len(appels) < 3:
+                raise MaxRetryError(None, "/runs")
+            return "termine"
+
+    monkeypatch.setattr(kfp, "Client", FauxClient)
+    assert trigger_ct.wait_run("run-42", timeout=60, pause=0) == "termine"
+    assert appels == ["run-42"] * 3

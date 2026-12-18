@@ -21,7 +21,7 @@ def inputs():
     df["Age"] = [29, 30, 44, 45] * 25
     df["Gender"] = ["Female", "Male"] * 50
     df["MaritalStatus"] = ["Single", "Married"] * 50
-    df[cfg.target] = ["Yes"] * 20 + ["No"] * 80
+    df[cfg.target] = [cfg.positive_class] * 20 + ["No"] * 80
     params = {"id_column": "EmployeeNumber", "event_timestamp": "2026-01-01T00:00:00+00:00"}
     return cfg, df, params
 
@@ -96,7 +96,7 @@ def test_require_valid_binary_target(inputs, target):
     elif target == "single":
         df[cfg.target] = "No"
     else:
-        df[cfg.target] = df[cfg.target].replace({"Yes": "Other"})
+        df[cfg.target] = df[cfg.target].replace({cfg.positive_class: "Other"})
     with pytest.raises(ValueError):
         prepare.prepare_frames(df, cfg, params)
 
