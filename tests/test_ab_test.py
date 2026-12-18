@@ -7,6 +7,7 @@ import httpx
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
+from prometheus_client import values
 
 from ab_test.core import (
     assign,
@@ -94,6 +95,9 @@ def test_faux_positifs_et_puissance():
 def router(monkeypatch, tmp_path):
     monkeypatch.setenv("AB_DB", str(tmp_path / "ab.sqlite"))
     monkeypatch.setenv("AB_TOKEN", "jeton-de-test")
+    # Feast, importé par d'autres tests, active le mode multiprocessus de Prometheus : les compteurs
+    # seraient partagés entre deux tests. Le routeur déployé n'utilise pas ce mode.
+    monkeypatch.setattr(values, "ValueClass", values.MutexValue)
     import ab_test.router as module
 
     module = importlib.reload(module)
