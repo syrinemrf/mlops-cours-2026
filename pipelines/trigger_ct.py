@@ -184,16 +184,35 @@ def promoted_version(run_id: str) -> str | None:
     return champion.version if champion.tags.get("kfp_run_id") == run_id else None
 
 
+def wait_run(run_id: str, timeout: int = 3600, pause: float = 10.0):
+    """Attend la fin du run ; une coupure du port-forward de KFP n'interrompt pas le suivi.
+
+    Le run continue dans le cluster : on reconnecte jusqu'au délai, au lieu d'abandonner un
+    modèle promu qui ne serait jamais mis en production.
+    """
+    import kfp
+    from urllib3.exceptions import HTTPError
+
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            left = max(1, int(deadline - time.monotonic()))
+            return kfp.Client(host=KFP_HOST).wait_for_run_completion(run_id, timeout=left)
+        except (HTTPError, ConnectionError) as exc:
+            if time.monotonic() + pause >= deadline:
+                raise
+            print(f"Run {run_id} : KFP injoignable ({type(exc).__name__}), on réessaie", flush=True)
+            time.sleep(pause)
+
+
 def follow(run_id: str, event: DriftEvent) -> None:
     """En arrière-plan : attend la fin du run, puis met en production si promotion."""
-    import kfp
-
     from pipelines import gitops
 
     entry = {"run_id": run_id, "source": event.source, "state": "RUNNING"}
     STATE["history"].append(entry)
     try:
-        run = kfp.Client(host=KFP_HOST).wait_for_run_completion(run_id, timeout=3600)
+        run = wait_run(run_id)
         entry["state"] = str(run.state)
         version = promoted_version(run_id) if entry["state"] == "SUCCEEDED" else None
         entry["promoted_version"] = version
