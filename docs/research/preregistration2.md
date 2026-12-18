@@ -64,3 +64,9 @@ Test apparié sur les 20 plis avec correction de Nadeau-Bengio, puis Holm sur le
 - Dans le monde `trees`, notre méthode peut faire moins bien que `jia`.
 
 Les autres comparaisons sont exploratoires. Tout résultat nul ou contraire sera publié.
+
+## Écarts au protocole (ajoutés après l'analyse, 2026-12-19)
+
+- H5 n'était pas testable en pratique : le métier est déjà une variable du modèle, donc l'écart de
+  groupe estimé est nul partout.
+- `ablation.py` a été ajouté après lecture des résultats : c'est une analyse exploratoire.

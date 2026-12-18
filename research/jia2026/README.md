@@ -25,3 +25,16 @@ export JIA_SOURCE=~/research-jia/ibm_hr.csv
 ```
 
 LightGBM a besoin de `libgomp.so.1` (paquet système `libgomp1`).
+
+## Intervalles d'effectif (second protocole)
+
+| Étape | Commande |
+|---|---|
+| IBM HR | `python intervals.py --out RUN` |
+| HR_comma_sep | `python intervals.py --dataset comma --source HR_comma_sep.csv --out RUN` |
+| Simulations | `python simulate.py --world logistic --out RUN`, puis `--world trees` |
+| Ablation | `python ablation.py --part ibm --out RUN` (puis `comma`, `logistic`, `trees`) |
+| Analyse et figures | `python analyze_intervals.py --run RUN`, puis `python figures.py --run RUN` |
+
+HR_comma_sep : Kaggle `giripujar/hr-analytics` version 1, CC0, archive SHA-256
+`f95baec4c4131d903d54fde798a089ccd28139732993cb9a6d0e6c61d84704a6`.

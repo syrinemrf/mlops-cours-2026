@@ -2,34 +2,34 @@
   "modele": "LogisticRegression",
   "traitement": "none",
   "calibration": "sigmoid",
-  "base": 0.12267682474610199,
-  "residu_additivite_max": 3.3306690738754696e-16,
+  "base": 0.15406779547340804,
+  "residu_additivite_max": 2.220446049250313e-16,
   "groupes": {
     "Department=Human Resources": {
       "salaries": 19,
       "departs_observes": 3,
       "departs_attendus": 3.2441790482003197,
-      "reference": 2.3308596701759376,
+      "reference": 2.9272881139947526,
       "principales_contributions": {
         "EducationField": {
-          "departs": 1.0032410637028906,
-          "erreur_type": 0.008189888262292104
+          "departs": 1.0479334310339457,
+          "erreur_type": 0.022911773573648295
         },
         "JobRole": {
-          "departs": 0.7151482246751603,
-          "erreur_type": 0.004911940786742346
+          "departs": 0.664635587253874,
+          "erreur_type": 0.005051082431873465
         },
         "Department": {
-          "departs": -0.5558189722677748,
-          "erreur_type": 0.0032749273236380577
+          "departs": -0.6096573186668729,
+          "erreur_type": 0.006458228662248078
         },
         "OverTime": {
-          "departs": -0.4948083905479743,
-          "erreur_type": 0.010762117224405949
+          "departs": -0.5082495547704051,
+          "erreur_type": 0.012143331002279309
         },
-        "JobSatisfaction": {
-          "departs": 0.2312745610454348,
-          "erreur_type": 0.0033914831472618722
+        "JobInvolvement": {
+          "departs": -0.23381547745906095,
+          "erreur_type": 0.0068658695008733065
         }
       }
     },
@@ -37,27 +37,27 @@
       "salaries": 293,
       "departs_observes": 44,
       "departs_attendus": 35.529454532768526,
-      "reference": 35.944309650607885,
+      "reference": 45.141864073708554,
       "principales_contributions": {
-        "OverTime": {
-          "departs": -3.1552672777882798,
-          "erreur_type": 0.03587977062924395
+        "JobRole": {
+          "departs": -4.3889371609087044,
+          "erreur_type": 0.03699049428369602
         },
-        "EnvironmentSatisfaction": {
-          "departs": -3.1477010767450766,
-          "erreur_type": 0.02054103208218218
+        "OverTime": {
+          "departs": -2.8239367123237673,
+          "erreur_type": 0.08943515320366294
         },
         "MaritalStatus": {
-          "departs": 3.1301625019817654,
-          "erreur_type": 0.02221166687555823
+          "departs": 2.538577966130403,
+          "erreur_type": 0.02597973589114271
         },
         "BusinessTravel": {
-          "departs": 3.026774228462801,
-          "erreur_type": 0.028532400773005017
+          "departs": 2.2958921988935885,
+          "erreur_type": 0.05652930072632655
         },
-        "JobRole": {
-          "departs": -2.7729383207758636,
-          "erreur_type": 0.04141916816417559
+        "EducationField": {
+          "departs": -2.2803354600374903,
+          "erreur_type": 0.023717708053853728
         }
       }
     },
@@ -65,27 +65,27 @@
       "salaries": 129,
       "departs_observes": 24,
       "departs_attendus": 26.23477487189073,
-      "reference": 15.825310392247157,
+      "reference": 19.87474561606964,
       "principales_contributions": {
         "JobRole": {
-          "departs": 6.302042045732956,
-          "erreur_type": 0.030659855392046326
+          "departs": 5.993123976749311,
+          "erreur_type": 0.03445604029947826
         },
         "MaritalStatus": {
-          "departs": 1.4332837891264716,
-          "erreur_type": 0.01592061124085778
+          "departs": 1.0904665671164722,
+          "erreur_type": 0.01790357717563664
         },
-        "EnvironmentSatisfaction": {
-          "departs": -1.41387116805241,
-          "erreur_type": 0.015857932632284324
+        "JobSatisfaction": {
+          "departs": -1.0553743780571923,
+          "erreur_type": 0.023004729420762586
+        },
+        "WorkLifeBalance": {
+          "departs": -1.0234997234538397,
+          "erreur_type": 0.017885763512432182
         },
         "Department": {
-          "departs": 1.168260218738236,
-          "erreur_type": 0.005122145504795705
-        },
-        "BusinessTravel": {
-          "departs": 1.1617492054776313,
-          "erreur_type": 0.01610751831082637
+          "departs": 1.0176001111008517,
+          "erreur_type": 0.008944766248685917
         }
       }
     },
@@ -93,27 +93,27 @@
       "salaries": 36,
       "departs_observes": 4,
       "departs_attendus": 2.3680509747845173,
-      "reference": 4.416365690859672,
+      "reference": 5.546440637042689,
       "principales_contributions": {
         "JobRole": {
-          "departs": -1.8611722922175715,
-          "erreur_type": 0.006804398214256074
+          "departs": -2.15895336159999,
+          "erreur_type": 0.010608634831119557
         },
         "OverTime": {
-          "departs": -0.6504874080290862,
-          "erreur_type": 0.006144600200847275
+          "departs": -0.5762576949229916,
+          "erreur_type": 0.015339720567110035
         },
         "NumCompaniesWorked": {
-          "departs": 0.4262058936631087,
-          "erreur_type": 0.0031590161283530558
+          "departs": 0.4258824277328512,
+          "erreur_type": 0.008847241363677425
         },
         "EducationField": {
-          "departs": -0.3725503687814904,
-          "erreur_type": 0.0028404573939436384
+          "departs": -0.3581379359750862,
+          "erreur_type": 0.005492900303155745
         },
-        "MaritalStatus": {
-          "departs": 0.2919267117935744,
-          "erreur_type": 0.005403383999914556
+        "Age": {
+          "departs": -0.3157311846408039,
+          "erreur_type": 0.0042316838823040805
         }
       }
     },
@@ -121,27 +121,27 @@
       "salaries": 15,
       "departs_observes": 3,
       "departs_attendus": 3.0661553059600024,
-      "reference": 1.8401523711915297,
+      "reference": 2.3110169321011207,
       "principales_contributions": {
         "EducationField": {
-          "departs": 0.8529995537754989,
-          "erreur_type": 0.0074787464594868545
+          "departs": 0.8846754917198386,
+          "erreur_type": 0.02079438799813243
         },
         "JobRole": {
-          "departs": 0.7632147022302863,
-          "erreur_type": 0.0049282261966570986
+          "departs": 0.7347625907292936,
+          "erreur_type": 0.004923168494244514
         },
         "Department": {
-          "departs": -0.4714409784739892,
-          "erreur_type": 0.0024740680761217953
+          "departs": -0.5163443463074561,
+          "erreur_type": 0.0056575122811232505
         },
         "OverTime": {
-          "departs": -0.31072095519324694,
-          "erreur_type": 0.009930449985832583
+          "departs": -0.3206266090689394,
+          "erreur_type": 0.012963371480681633
         },
-        "JobSatisfaction": {
-          "departs": 0.2506590868308862,
-          "erreur_type": 0.0031912863649599596
+        "YearsSinceLastPromotion": {
+          "departs": -0.2432903221842875,
+          "erreur_type": 0.006594678897536954
         }
       }
     },
@@ -149,27 +149,27 @@
       "salaries": 77,
       "departs_observes": 14,
       "departs_attendus": 16.463405510902625,
-      "reference": 9.446115505449853,
+      "reference": 11.86322025145242,
       "principales_contributions": {
         "JobRole": {
-          "departs": 5.715985717294634,
-          "erreur_type": 0.02146415876376646
+          "departs": 5.630518862863181,
+          "erreur_type": 0.020574569136360327
         },
         "OverTime": {
-          "departs": -2.1277068538580197,
-          "erreur_type": 0.017021160584249358
+          "departs": -2.113648741471439,
+          "erreur_type": 0.027209494583364604
         },
         "MaritalStatus": {
-          "departs": 1.4340141987411874,
-          "erreur_type": 0.012175870163054625
+          "departs": 1.2241467911985804,
+          "erreur_type": 0.021650334578468704
         },
         "TotalWorkingYears": {
-          "departs": 1.4079762255138555,
-          "erreur_type": 0.008585250308517558
+          "departs": 1.1821669465896711,
+          "erreur_type": 0.02295442977567116
         },
         "BusinessTravel": {
-          "departs": 1.3855421451309855,
-          "erreur_type": 0.012155475367560994
+          "departs": 1.1434514471179424,
+          "erreur_type": 0.01925042820325914
         }
       }
     },
@@ -177,27 +177,27 @@
       "salaries": 28,
       "departs_observes": 1,
       "departs_attendus": 0.7215398764089381,
-      "reference": 3.4349510928908558,
+      "reference": 4.313898273255425,
       "principales_contributions": {
         "OverTime": {
-          "departs": -0.9237437030157405,
-          "erreur_type": 0.008529737426200178
-        },
-        "YearsSinceLastPromotion": {
-          "departs": 0.8451857656206477,
-          "erreur_type": 0.016550203518427044
+          "departs": -0.9245360245628234,
+          "erreur_type": 0.011691282647420427
         },
         "TotalWorkingYears": {
-          "departs": -0.730483510697667,
-          "erreur_type": 0.010187846116012185
+          "departs": -0.8772931715802289,
+          "erreur_type": 0.01721716709230522
+        },
+        "YearsSinceLastPromotion": {
+          "departs": 0.7511972874929138,
+          "erreur_type": 0.014431270546529788
         },
         "Age": {
-          "departs": -0.4762173604093786,
-          "erreur_type": 0.009083304243358918
+          "departs": -0.5885220886886546,
+          "erreur_type": 0.021075807858655808
         },
-        "EnvironmentSatisfaction": {
-          "departs": -0.3676954768944137,
-          "erreur_type": 0.0038955850075038157
+        "YearsInCurrentRole": {
+          "departs": -0.38866086080887496,
+          "erreur_type": 0.00836136643583284
         }
       }
     },
@@ -205,27 +205,27 @@
       "salaries": 44,
       "departs_observes": 4,
       "departs_attendus": 3.207443808599147,
-      "reference": 5.397780288828487,
+      "reference": 6.778983000829954,
       "principales_contributions": {
         "JobRole": {
-          "departs": -1.7048204824072761,
-          "erreur_type": 0.00731900865492076
+          "departs": -2.0261390167054887,
+          "erreur_type": 0.011393741133368655
+        },
+        "Age": {
+          "departs": -0.36017026221421616,
+          "erreur_type": 0.006897155912169651
+        },
+        "JobInvolvement": {
+          "departs": -0.3498403084313142,
+          "erreur_type": 0.0045375232980022166
+        },
+        "TotalWorkingYears": {
+          "departs": -0.34012334911605707,
+          "erreur_type": 0.004992347028525828
         },
         "MaritalStatus": {
-          "departs": 0.38387064198712517,
-          "erreur_type": 0.00482287729519246
-        },
-        "BusinessTravel": {
-          "departs": 0.3715263895902487,
-          "erreur_type": 0.006307139259463911
-        },
-        "EnvironmentSatisfaction": {
-          "departs": -0.35705123869756183,
-          "erreur_type": 0.004569652794375513
-        },
-        "EducationField": {
-          "departs": -0.3337469043916846,
-          "erreur_type": 0.0035207388890512855
+          "departs": 0.30858471955485434,
+          "erreur_type": 0.0026631557651417325
         }
       }
     },
@@ -233,27 +233,27 @@
       "salaries": 26,
       "departs_observes": 1,
       "departs_attendus": 0.43870293800439575,
-      "reference": 3.1895974433986516,
+      "reference": 4.005762682308609,
       "principales_contributions": {
         "JobRole": {
-          "departs": -1.3531771020325891,
-          "erreur_type": 0.02101739610886764
-        },
-        "YearsSinceLastPromotion": {
-          "departs": 0.570805173790834,
-          "erreur_type": 0.018257586591245694
-        },
-        "OverTime": {
-          "departs": -0.5237814175328813,
-          "erreur_type": 0.010051594733011916
+          "departs": -1.5744919390782763,
+          "erreur_type": 0.02494638104707175
         },
         "TotalWorkingYears": {
-          "departs": -0.5056982797115062,
-          "erreur_type": 0.009991191980481906
+          "departs": -0.6170926110411801,
+          "erreur_type": 0.020627448389610854
+        },
+        "OverTime": {
+          "departs": -0.5312193661377824,
+          "erreur_type": 0.0064839590290756595
+        },
+        "YearsSinceLastPromotion": {
+          "departs": 0.49175611473865877,
+          "erreur_type": 0.027124871031984018
         },
         "Age": {
-          "departs": -0.37307056852751963,
-          "erreur_type": 0.010385621335969484
+          "departs": -0.466845660172124,
+          "erreur_type": 0.019802370033649284
         }
       }
     },
@@ -261,27 +261,27 @@
       "salaries": 97,
       "departs_observes": 21,
       "departs_attendus": 12.695000355165527,
-      "reference": 11.899652000371892,
+      "reference": 14.94457616092058,
       "principales_contributions": {
         "JobRole": {
-          "departs": -3.4552259733155704,
-          "erreur_type": 0.01128261457370216
+          "departs": -4.08262459976162,
+          "erreur_type": 0.01060917140691107
         },
         "TotalWorkingYears": {
-          "departs": 1.4222997240451047,
-          "erreur_type": 0.007588065165624685
+          "departs": 1.1423436251818493,
+          "erreur_type": 0.017663752174238184
+        },
+        "JobInvolvement": {
+          "departs": -1.0802543876747035,
+          "erreur_type": 0.013299839946486995
         },
         "MaritalStatus": {
-          "departs": 1.209613578575098,
-          "erreur_type": 0.007205972427093721
+          "departs": 1.0243117932818608,
+          "erreur_type": 0.010963700069369533
         },
-        "DistanceFromHome": {
-          "departs": -1.0863021838618625,
-          "erreur_type": 0.011296694416490389
-        },
-        "EnvironmentSatisfaction": {
-          "departs": -0.9836182136553784,
-          "erreur_type": 0.008794091101093204
+        "YearsInCurrentRole": {
+          "departs": 0.9759379754789596,
+          "erreur_type": 0.00646036564237163
         }
       }
     },
@@ -289,27 +289,27 @@
       "salaries": 87,
       "departs_observes": 12,
       "departs_attendus": 13.34248602928458,
-      "reference": 10.672883752910874,
+      "reference": 13.403898206186499,
       "principales_contributions": {
         "JobRole": {
-          "departs": 1.769642896346923,
-          "erreur_type": 0.016701594127205417
+          "departs": 1.4564861518730783,
+          "erreur_type": 0.00904487878430232
         },
-        "EnvironmentSatisfaction": {
-          "departs": -0.9683314080170574,
-          "erreur_type": 0.01337259716396579
-        },
-        "MaritalStatus": {
-          "departs": 0.8235001944901277,
-          "erreur_type": 0.012927964698884216
+        "JobSatisfaction": {
+          "departs": -1.038709311399258,
+          "erreur_type": 0.0067723586320835435
         },
         "Department": {
-          "departs": 0.7396150631447823,
-          "erreur_type": 0.0037881007826383443
+          "departs": 0.6454499116348715,
+          "erreur_type": 0.005092554786036109
         },
-        "YearsSinceLastPromotion": {
-          "departs": 0.7217725568183279,
-          "erreur_type": 0.011442865453626215
+        "EnvironmentSatisfaction": {
+          "departs": -0.640230893337367,
+          "erreur_type": 0.02087817474618299
+        },
+        "MaritalStatus": {
+          "departs": 0.6126250298357951,
+          "erreur_type": 0.01978354978270489
         }
       }
     },
@@ -317,27 +317,27 @@
       "salaries": 31,
       "departs_observes": 11,
       "departs_attendus": 12.705623653749829,
-      "reference": 3.802981567129162,
+      "reference": 4.776101659675649,
       "principales_contributions": {
         "JobRole": {
-          "departs": 4.61854643233803,
-          "erreur_type": 0.021836225904704715
+          "departs": 4.67505338086198,
+          "erreur_type": 0.029314298524152484
         },
         "TotalWorkingYears": {
-          "departs": 0.9352865840964677,
-          "erreur_type": 0.005437112050377357
+          "departs": 0.8313741668090066,
+          "erreur_type": 0.011152997938089479
         },
         "Age": {
-          "departs": 0.8441417078788739,
-          "erreur_type": 0.013073513312241868
+          "departs": 0.8012212597343431,
+          "erreur_type": 0.020228443630442253
         },
         "YearsInCurrentRole": {
-          "departs": 0.6830139601208769,
-          "erreur_type": 0.005631621148146832
+          "departs": 0.7044624962026238,
+          "erreur_type": 0.0148961826366018
         },
-        "BusinessTravel": {
-          "departs": 0.6604124366956184,
-          "erreur_type": 0.011066361636017173
+        "NumCompaniesWorked": {
+          "departs": -0.6367534508804785,
+          "erreur_type": 0.021520674258163255
         }
       }
     }

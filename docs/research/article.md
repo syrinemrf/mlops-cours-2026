@@ -1,27 +1,30 @@
 # Du score individuel aux départs attendus : reproduction critique et extension de Jia (2026)
 
 Syrine Maaref — avec assistance IA pour le code et la rédaction · 2026-12-18
-Code : `research/jia2026/` · Protocole figé : [preregistration.md](preregistration.md)
+Code : `research/jia2026/` · Protocoles figés : [1](preregistration.md), [2](preregistration2.md)
 
 ## Résumé
 
 Jia (2026) prédit l'attrition sur le jeu synthétique IBM HR avec XGBoost, SMOTE et SHAP (ROC AUC
-publiée : 0,773). Nous réimplémentons la méthode et **retrouvons les valeurs publiées à neuf
-décimales**, mais seulement en évaluant un modèle entraîné sur le dernier pli de validation
-croisée (80 % des données d'entraînement) au lieu du modèle final annoncé. Une seconde erreur,
-de jointure, attribue les individus aux mauvais groupes dans l'audit d'équité ; la corriger
-change les conclusions par âge. Nous évaluons ensuite la méthode à l'échelle utile à un service
-RH, le **nombre de départs attendus par groupe**, dans une expérience préenregistrée. Nos trois
-hypothèses principales, formulées pour XGBoost, **ne sont pas confirmées**. En analyse
-secondaire, SMOTE multiplie par 2,4 les départs attendus de la régression logistique, et une
-calibration sigmoïde corrige cet écart. Nous proposons enfin une décomposition additive des
-départs attendus par variable, exacte à la précision machine, du salarié au service.
+publiée : 0,773).
+
+- **Reproduction.** Nous retrouvons les valeurs publiées à neuf décimales, mais seulement avec le
+  modèle du dernier pli de validation croisée, pas avec le modèle final annoncé. Une erreur de
+  jointure fausse aussi l'audit d'équité ; la corriger change les conclusions par âge.
+- **Question nouvelle.** Un service RH raisonne en effectifs : combien de départs par métier, et
+  avec quelle marge ? Nous évaluons les **départs attendus par groupe et leur intervalle à 90 %**.
+- **Résultat principal.** La calibration est le premier levier de fiabilité des intervalles. Dans nos
+  simulations sans choc, XGBoost + SMOTE couvre 85 à 87 % des totaux au lieu de 90 %, XGBoost seul
+  81 à 82 %, XGBoost calibré 91 à 92 %. Sur un second jeu, la méthode d'origine tombe à 64 %.
+- **Résultats négatifs.** Nos six hypothèses préenregistrées sur IBM HR ne sont pas confirmées.
+  L'ablation et les simulations qui portent le résultat principal sont exploratoires.
 
 ## 1. Questions
 
 1. Les résultats publiés correspondent-ils au protocole annoncé ?
 2. Les probabilités restent-elles fiables une fois additionnées par groupe ?
 3. Peut-on expliquer un effectif attendu, et pas seulement un score individuel ?
+4. Quelle marge d'erreur donner à cet effectif, et de quoi dépend sa fiabilité ?
 
 ## 2. Reproduction
 
@@ -114,20 +117,94 @@ Exemple, régression logistique calibrée sans correction du déséquilibre, 441
 
 | Groupe | Salariés | Référence | Attendus | Observés | Contributions principales (en départs) |
 |---|---|---|---|---|---|
-| Ventes | 129 | 15,8 | 26,2 | 24 | métier +6,3 ; statut marital +1,4 ; satisfaction (environnement) −1,4 |
-| Commerciaux juniors (*Sales Representative*) | 31 | 3,8 | 12,7 | 11 | métier +4,6 ; ancienneté totale +0,9 ; âge +0,8 |
-| Techniciens de laboratoire | 77 | 9,4 | 16,5 | 14 | métier +5,7 ; heures supplémentaires −2,1 ; statut marital +1,4 |
-| Chercheurs (*Research Scientist*) | 97 | 11,9 | 12,7 | **21** | métier −3,5 ; ancienneté totale +1,4 ; statut marital +1,2 |
+| Ventes | 129 | 19,9 | 26,2 | 24 | métier +6,0 ; statut marital +1,1 ; satisfaction au travail −1,1 |
+| Commerciaux juniors (*Sales Representative*) | 31 | 4,8 | 12,7 | 11 | métier +4,7 ; ancienneté totale +0,8 ; âge +0,8 |
+| Techniciens de laboratoire | 77 | 11,9 | 16,5 | 14 | métier +5,6 ; heures supplémentaires −2,1 ; statut marital +1,2 |
+| Chercheurs (*Research Scientist*) | 97 | 14,9 | 12,7 | **21** | métier −4,1 ; ancienneté totale +1,1 ; implication −1,1 |
 
 La dernière ligne montre l'intérêt du contrôle : le modèle sous-estime nettement les départs des
 chercheurs, et sa contribution « métier » y est négative. Une explication ne vaut que si
 l'effectif qu'elle explique est juste ; attendus et observés doivent toujours être affichés
 ensemble.
 
+**Sensibilité.** Ces chiffres utilisent 200 salariés de comparaison. Avec 50, la contribution du
+métier bouge d'au plus 0,6 départ dans ces quatre groupes, mais la référence baisse d'un cinquième
+(Ventes : 15,8 au lieu de 19,9). Les deux calculs sont dans `reports/research/`. Il faut donc
+publier la référence avec les contributions.
+
 **Point éthique.** L'âge et le statut marital contribuent ici parce que le protocole de Jia les
 garde parmi les variables. Le modèle en production dans notre projet les exclut (ADR-0002).
 
-## 5. Ce qui est nouveau, ce qui ne l'est pas
+## 5. Quelle marge d'erreur pour un effectif ?
+
+Second protocole, figé avant l'exécution : [preregistration2.md](preregistration2.md). L'intervalle
+à 90 % du nombre de départs d'un groupe vient d'abord de la loi de Poisson-binomiale (somme de
+tirages indépendants). Nous testons deux ajouts : un écart propre à chaque groupe (bayésien
+empirique) et l'incertitude d'apprentissage (30 réentraînements bootstrap).
+
+**Score d'intervalle** (Winkler, divisé par la racine de l'effectif) : il pénalise les intervalles
+larges et les ratés ; plus bas = mieux.
+
+### 5.1 Hypothèses sur IBM HR : aucune n'est confirmée
+
+| Hypothèse | Écart | IC 95 % | Verdict |
+|---|---|---|---|
+| H4 : la méthode complète a un meilleur score d'intervalle que Jia | +0,017 | [−0,411 ; +0,445] | non confirmée |
+| H5 : l'écart de groupe réduit l'erreur d'effectif | 0 | — | non confirmée |
+| H6 : la couverture est plus proche de 90 % que celle de Jia | +0,010 | [−0,056 ; +0,076] | non confirmée |
+
+**H5 était mal conçue.** Le métier est déjà une variable du modèle : il ne reste rien à corriger, et
+l'écart estimé vaut zéro dans les 230 ajustements. Vérification faite sur un pli, la correction
+s'active si on retire le métier des variables (τ = 0,4). Elle ne servirait que pour un groupe
+absent du modèle.
+
+Sur 20 plis d'un seul jeu, le test a peu de puissance. Toutes les méthodes couvrent d'ailleurs plus
+de 90 %, en partie parce que la stratification fixe le total de départs du test.
+
+### 5.2 D'où vient la fiabilité ? Ablation (exploratoire)
+
+![Couverture des intervalles à 90 %](figures/couverture.png)
+
+| Score d'intervalle | IBM HR | HR_comma_sep | Simulé logistique | Simulé arbres |
+|---|---|---|---|---|
+| XGBoost + SMOTE (Jia) | 1,14 | 2,33 | 1,64 | 1,47 |
+| XGBoost seul | 1,50 | **0,45** | 2,06 | 1,82 |
+| XGBoost calibré | 1,19 | **0,45** | 1,55 | 1,39 |
+| XGBoost + SMOTE, calibré | 1,16 | 0,53 | 1,56 | 1,34 |
+| Logistique calibrée | 1,17 | 1,68 | 1,34 | 1,34 |
+| Logistique calibrée + apprentissage | 1,16 | 1,57 | **1,31** | **1,29** |
+
+Simulations : départs tirés selon des probabilités connues, 100 tirages par monde, sans choc.
+
+1. **La calibration est le levier principal.** En simulation, elle fait gagner 5 à 14 points de
+   couverture à XGBoost, avec ou sans SMOTE. Elle rétablit les 90 % sans choc ; avec un choc, elle
+   s'en approche seulement. Sur HR_comma_sep, XGBoost seul n'en avait pas besoin.
+2. **SMOTE n'est pas toujours le coupable.** Sur IBM HR et en simulation, XGBoost seul est encore
+   moins fiable que XGBoost + SMOTE. Sur HR_comma_sep, c'est l'inverse : SMOTE fait passer la
+   couverture de 98 % à 64 %. On ne peut pas le prévoir sans mesurer.
+3. **Aucun modèle ne gagne partout.** Sur HR_comma_sep, XGBoost bat nettement la régression
+   logistique. Notre méthode complète n'est donc pas une recette universelle.
+4. **L'incertitude d'apprentissage aide un peu.** En simulation, le score s'améliore de 0,04 à 0,11
+   par rapport à la version sans elle. L'intervalle de cet écart exclut zéro dans trois scénarios
+   sur quatre.
+5. **Un choc imprévu reste dangereux.** Si un métier change de comportement après l'entraînement,
+   la couverture baisse de 4 à 8 points selon la méthode.
+
+Deux de nos attentes déclarées étaient fausses : la méthode complète garde 90 % dans un des mondes
+avec choc, et elle bat la méthode de Jia même dans le monde fondé sur des arbres.
+
+### 5.3 Ce que voit un service RH
+
+![Départs attendus et observés par métier](figures/intervalles-par-metier.png)
+
+Un seul découpage, choisi avant l'analyse (répétition 0, pli 0). Pour 73 cadres commerciaux, on
+annonce 14 départs, probablement entre 10 et 20. Pour 15 directeurs de recherche, entre 0 et 2 :
+un chiffre unique serait trompeur.
+
+**Recommandation.** Calibrer les probabilités, vérifier la couverture sur des groupes réels, et
+afficher l'intervalle plutôt que le seul total.
+
+## 6. Ce qui est nouveau, ce qui ne l'est pas
 
 Déjà connu : la dégradation de la calibration par SMOTE
 ([van den Goorbergh et al., 2022](https://doi.org/10.1093/jamia/ocac093) ;
@@ -139,15 +216,28 @@ Notre apport :
    l'audit d'équité ;
 2. l'évaluation d'un modèle d'attrition sur l'erreur d'effectif par groupe, avec protocole figé
    et résultats négatifs publiés ;
-3. la décomposition additive des départs attendus, sur l'échelle des probabilités calibrées.
+3. la décomposition additive des départs attendus, sur l'échelle des probabilités calibrées ;
+4. la mesure de la couverture des intervalles d'effectif par groupe, avec une ablation qui isole le
+   rôle de la calibration, de SMOTE et du modèle.
 
-Une recherche rapide n'a pas trouvé d'équivalent pour les points 2 et 3 en attrition. Ce n'est
+La loi de Poisson-binomiale, le bayésien empirique et le bootstrap sont des outils connus. Pour un
+modèle tabulaire déjà calibré, on savait aussi que corriger chaque sous-groupe apporte peu
+([Hansen et al., 2024](https://arxiv.org/abs/2406.06487)) ; H5 va dans ce sens.
+
+Une recherche rapide n'a pas trouvé d'équivalent pour les points 2 à 4 en attrition. Ce n'est
 pas une revue systématique : nous n'affirmons pas être les premiers.
 
-## 6. Limites
+## 7. Limites
 
 - Jeu **synthétique**, sans date : un « départ attendu » est un total d'étiquettes, pas une
-  prévision. Un seul jeu de données ; la partie saoudienne de l'article n'est pas reproduite.
+  prévision. Le second jeu, HR_comma_sep, est lui aussi simulé.
+- La partie saoudienne de l'article n'est pas reproduite. Ces données réelles sont publiques
+  ([CC BY 4.0](https://data.mendeley.com/datasets/6z2hty8php/1)), mais leur téléchargement
+  automatique a été refusé : elles restent à récupérer à la main.
+- Les hyperparamètres de XGBoost sont ceux de l'auteur pour IBM HR ; ils n'ont pas été réglés pour
+  HR_comma_sep.
+- Les simulations partent toutes des caractéristiques IBM. L'ablation n'était pas préenregistrée et
+  ses nombreuses comparaisons ne sont pas corrigées.
 - Le texte intégral n'était pas accessible pendant ce travail. La spécification et les valeurs de
   l'auteur viennent de notre audit d'octobre de l'article et de son archive.
 - H1 a été formulée après avoir vu la reproduction (signalé dans le protocole).
@@ -156,7 +246,7 @@ pas une revue systématique : nous n'affirmons pas être les premiers.
 - SHAP décrit un modèle, jamais une cause : ces chiffres ne disent pas quoi faire pour retenir
   un salarié.
 
-## 7. Suite possible
+## 8. Suite possible
 
-Prévenir l'auteur des deux défauts avant toute diffusion publique ; tester la méthode sur des
-données RH réelles et datées ; afficher la décomposition dans un cube OLAP (RQ3).
+Prévenir l'auteur des deux défauts avant toute diffusion publique ; tester la méthode sur le
+jeu saoudien, puis sur des données RH réelles et datées ; afficher la décomposition dans un cube OLAP (RQ3).

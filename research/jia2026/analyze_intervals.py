@@ -35,6 +35,14 @@ def summary(frame: pd.DataFrame) -> dict:
     return table.round(4).to_dict(orient="index")
 
 
+def paired(frame: pd.DataFrame, column: str, a: str, b: str) -> dict:
+    """Écart apparié par tirage simulé (IC 95 % normal ; tirages indépendants)."""
+    wide = per_fold(frame)[column].unstack("method")
+    diff = wide[a] - wide[b]
+    half = 1.96 * diff.std(ddof=1) / len(diff) ** 0.5
+    return {"diff": diff.mean(), "ic95": [diff.mean() - half, diff.mean() + half]}
+
+
 def contrast(folds: pd.DataFrame, column: str, a: str, b: str) -> dict:
     wide = folds[column].unstack("method")
     return nadeau_bengio((wide[a] - wide[b]).to_numpy())
@@ -79,6 +87,7 @@ def main() -> int:
     if comma is not None:
         result["comma"] = summary(comma)
         result["comma_tau_moyen"] = float(comma["tau"].mean())
+        result["comma_winkler_full_moins_jia"] = contrast(per_fold(comma), "winkler", "full", "jia")
     for world in ("logistic", "trees"):
         sims = read(f"sim_{world}_*.csv", 100)
         if sims is not None:
@@ -86,6 +95,18 @@ def main() -> int:
             result[f"simulation_{world}"] = {
                 s: summary(part) for s, part in sims.groupby("scenario")
             }
+            result[f"ecarts_{world}"] = {
+                f"{s}, full - {other}": paired(part, "winkler", "full", other)
+                for s, part in sims.groupby("scenario")
+                for other in ("jia", "plugin")
+            }
+    for part in ("ibm", "comma", "logistic", "trees"):
+        path = args.run / f"ablation_{part}.csv"
+        if path.exists():
+            table = pd.read_csv(path)
+            groups = table.groupby("scenario") if "scenario" in table else [("", table)]
+            for scenario, rows in groups:
+                result[f"ablation_{part} {scenario}".strip()] = summary(rows)
     print("->", write_json("intervals.json", result))
     for key, value in result.items():
         if isinstance(value, dict) and key not in ("hypotheses",):

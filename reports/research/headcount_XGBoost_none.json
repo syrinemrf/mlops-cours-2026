@@ -2,34 +2,34 @@
   "modele": "XGBoost",
   "traitement": "none",
   "calibration": "sigmoid",
-  "base": 0.11927741820708096,
+  "base": 0.17257981746914197,
   "residu_additivite_max": 3.3306690738754696e-16,
   "groupes": {
     "Department=Human Resources": {
       "salaries": 19,
       "departs_observes": 3,
       "departs_attendus": 2.8712223809171435,
-      "reference": 2.2662709459345383,
+      "reference": 3.2790165319136975,
       "principales_contributions": {
-        "StockOptionLevel": {
-          "departs": 0.30138937829600976,
-          "erreur_type": 0.007492493387522612
-        },
         "OverTime": {
-          "departs": -0.2937621836104276,
-          "erreur_type": 0.004049605905828098
+          "departs": -0.3205286687502162,
+          "erreur_type": 0.007577101115634865
         },
-        "YearsSinceLastPromotion": {
-          "departs": 0.160843199812067,
-          "erreur_type": 0.0029905629877029828
+        "JobInvolvement": {
+          "departs": -0.2193184596035144,
+          "erreur_type": 0.00301714525890175
         },
-        "DistanceFromHome": {
-          "departs": -0.15043230383319883,
-          "erreur_type": 0.0031855875714185107
+        "StockOptionLevel": {
+          "departs": 0.17105865949713883,
+          "erreur_type": 0.010515579793048712
         },
-        "Age": {
-          "departs": 0.13937627430589625,
-          "erreur_type": 0.003213893333752844
+        "DailyRate": {
+          "departs": -0.14663047290248746,
+          "erreur_type": 0.007964422823248994
+        },
+        "YearsWithCurrManager": {
+          "departs": -0.11753970357606963,
+          "erreur_type": 0.01044618105288949
         }
       }
     },
@@ -37,27 +37,27 @@
       "salaries": 293,
       "departs_observes": 44,
       "departs_attendus": 41.10875513418326,
-      "reference": 34.94828353467472,
+      "reference": 50.5658865184586,
       "principales_contributions": {
-        "StockOptionLevel": {
-          "departs": 4.0879350520438065,
-          "erreur_type": 0.05630656968524466
-        },
         "Department": {
-          "departs": -2.5857123490832308,
-          "erreur_type": 0.019162440784769856
+          "departs": -2.8829122115308308,
+          "erreur_type": 0.03236465971995819
         },
         "OverTime": {
-          "departs": -2.458049949452791,
-          "erreur_type": 0.03255118229684431
+          "departs": -2.672447160892767,
+          "erreur_type": 0.0712610389178016
         },
-        "BusinessTravel": {
-          "departs": 1.9116115511799114,
-          "erreur_type": 0.016659754425435172
+        "JobRole": {
+          "departs": -2.639843060580816,
+          "erreur_type": 0.06558794322012754
         },
-        "DistanceFromHome": {
-          "departs": -1.8375063502288906,
-          "erreur_type": 0.025162607485963853
+        "StockOptionLevel": {
+          "departs": 2.0742297068796356,
+          "erreur_type": 0.05547454896802317
+        },
+        "JobInvolvement": {
+          "departs": -2.0354659905044583,
+          "erreur_type": 0.03049385702971226
         }
       }
     },
@@ -65,27 +65,27 @@
       "salaries": 129,
       "departs_observes": 24,
       "departs_attendus": 26.63802494132863,
-      "reference": 15.386786948713445,
+      "reference": 22.262796453519314,
       "principales_contributions": {
         "JobRole": {
-          "departs": 3.228397998566859,
-          "erreur_type": 0.030279169814043626
+          "departs": 2.793945691359758,
+          "erreur_type": 0.044244451951466965
         },
         "Department": {
-          "departs": 2.445065429111238,
-          "erreur_type": 0.012248308494189132
+          "departs": 2.4621952528722497,
+          "erreur_type": 0.042723696596332336
         },
         "StockOptionLevel": {
-          "departs": 1.954902625532227,
-          "erreur_type": 0.03070097850732278
+          "departs": 0.8648854957443303,
+          "erreur_type": 0.024197510142773337
         },
-        "Age": {
-          "departs": 1.5446136146093465,
-          "erreur_type": 0.019347039595345974
+        "NumCompaniesWorked": {
+          "departs": -0.7503896167557571,
+          "erreur_type": 0.03642390217507347
         },
-        "RelationshipSatisfaction": {
-          "departs": 0.975470458506643,
-          "erreur_type": 0.015347559540860008
+        "WorkLifeBalance": {
+          "departs": -0.7138750608118144,
+          "erreur_type": 0.017024586772511893
         }
       }
     },
@@ -93,27 +93,27 @@
       "salaries": 36,
       "departs_observes": 4,
       "departs_attendus": 4.126176410349797,
-      "reference": 4.293987055454915,
+      "reference": 6.212873428889111,
       "principales_contributions": {
         "MonthlyIncome": {
-          "departs": -0.7407666565572095,
-          "erreur_type": 0.007802358609557583
+          "departs": -0.8355862884785766,
+          "erreur_type": 0.013855026858399734
         },
-        "StockOptionLevel": {
-          "departs": 0.6650597455037304,
-          "erreur_type": 0.008483210037372005
-        },
-        "NumCompaniesWorked": {
-          "departs": 0.5230624348674502,
-          "erreur_type": 0.008933831546212712
+        "Age": {
+          "departs": -0.5488436089037485,
+          "erreur_type": 0.020063784817105232
         },
         "OverTime": {
-          "departs": -0.4495154177955376,
-          "erreur_type": 0.009077397017461812
+          "departs": -0.4658525643471825,
+          "erreur_type": 0.010399158855700386
         },
-        "RelationshipSatisfaction": {
-          "departs": 0.37129539194965583,
-          "erreur_type": 0.004690629697927919
+        "StockOptionLevel": {
+          "departs": 0.42013286038256814,
+          "erreur_type": 0.008283521379494273
+        },
+        "Department": {
+          "departs": -0.3791237037539676,
+          "erreur_type": 0.0044968745340876705
         }
       }
     },
@@ -121,27 +121,27 @@
       "salaries": 15,
       "departs_observes": 3,
       "departs_attendus": 2.569233229543923,
-      "reference": 1.7891612731062143,
+      "reference": 2.5886972620371296,
       "principales_contributions": {
-        "StockOptionLevel": {
-          "departs": 0.27338441965045046,
-          "erreur_type": 0.006748345821385871
-        },
         "MonthlyIncome": {
-          "departs": 0.26378963248237935,
-          "erreur_type": 0.0036196058470774916
-        },
-        "OverTime": {
-          "departs": -0.16997394737356109,
-          "erreur_type": 0.003539874832319806
-        },
-        "Age": {
-          "departs": 0.15001128290269683,
-          "erreur_type": 0.003235104605753344
+          "departs": 0.23176583111603954,
+          "erreur_type": 0.013003416134530576
         },
         "JobInvolvement": {
-          "departs": -0.12405263013380166,
-          "erreur_type": 0.0014196034464514183
+          "departs": -0.1925038360257684,
+          "erreur_type": 0.0024384964427785305
+        },
+        "OverTime": {
+          "departs": -0.18528502855038503,
+          "erreur_type": 0.0030549864459983615
+        },
+        "StockOptionLevel": {
+          "departs": 0.16359866014595648,
+          "erreur_type": 0.01145366863280919
+        },
+        "DailyRate": {
+          "departs": -0.12265221993300526,
+          "erreur_type": 0.007945553020312296
         }
       }
     },
@@ -149,27 +149,27 @@
       "salaries": 77,
       "departs_observes": 14,
       "departs_attendus": 16.98676252675809,
-      "reference": 9.184361201945235,
+      "reference": 13.288645945123932,
       "principales_contributions": {
         "JobRole": {
-          "departs": 3.3673460029605704,
-          "erreur_type": 0.022487481648334823
+          "departs": 3.0147547995738413,
+          "erreur_type": 0.04256239862160012
         },
         "MonthlyIncome": {
-          "departs": 2.4888192488779697,
-          "erreur_type": 0.013510186659069532
+          "departs": 2.373705585027813,
+          "erreur_type": 0.04610128985900898
         },
         "OverTime": {
-          "departs": -1.8015125668560048,
-          "erreur_type": 0.01789106114384285
-        },
-        "StockOptionLevel": {
-          "departs": 1.3282511453828083,
-          "erreur_type": 0.016060524121296063
+          "departs": -1.867805328939297,
+          "erreur_type": 0.03815129319175685
         },
         "TotalWorkingYears": {
-          "departs": 1.2223573934382064,
-          "erreur_type": 0.017158079121534404
+          "departs": 0.9853484333247774,
+          "erreur_type": 0.03762060119948773
+        },
+        "Department": {
+          "departs": -0.7765971344718837,
+          "erreur_type": 0.008469260365759321
         }
       }
     },
@@ -177,27 +177,27 @@
       "salaries": 28,
       "departs_observes": 1,
       "departs_attendus": 1.270576754464385,
-      "reference": 3.339767709798267,
+      "reference": 4.832234889135975,
       "principales_contributions": {
         "MonthlyIncome": {
-          "departs": -1.2220993053491773,
-          "erreur_type": 0.012527805364735438
+          "departs": -1.413621753623952,
+          "erreur_type": 0.026101180342334006
         },
         "OverTime": {
-          "departs": -0.6822381866443047,
-          "erreur_type": 0.007309527974341556
-        },
-        "YearsSinceLastPromotion": {
-          "departs": 0.3913319829199539,
-          "erreur_type": 0.004934640351604848
+          "departs": -0.7420893308575083,
+          "erreur_type": 0.020788176183043502
         },
         "TotalWorkingYears": {
-          "departs": -0.3672514676454922,
-          "erreur_type": 0.007054354230355799
+          "departs": -0.47898633767768284,
+          "erreur_type": 0.01634550998355331
         },
-        "DistanceFromHome": {
-          "departs": -0.2924543070830276,
-          "erreur_type": 0.005363508520669598
+        "Age": {
+          "departs": -0.3498140238193156,
+          "erreur_type": 0.019034562610988643
+        },
+        "YearsSinceLastPromotion": {
+          "departs": 0.32983823749281255,
+          "erreur_type": 0.009733283585528463
         }
       }
     },
@@ -205,27 +205,27 @@
       "salaries": 44,
       "departs_observes": 4,
       "departs_attendus": 3.964438408398707,
-      "reference": 5.248206401111562,
+      "reference": 7.593511968642247,
       "principales_contributions": {
         "MonthlyIncome": {
-          "departs": -0.88341731296418,
-          "erreur_type": 0.011220806406371454
+          "departs": -0.9980962374569505,
+          "erreur_type": 0.021962968372607607
         },
-        "NumCompaniesWorked": {
-          "departs": 0.5203948154707546,
-          "erreur_type": 0.009643589628948538
-        },
-        "StockOptionLevel": {
-          "departs": 0.45620635178226165,
-          "erreur_type": 0.010066867147675785
+        "Age": {
+          "departs": -0.6360283775470408,
+          "erreur_type": 0.023924435750872722
         },
         "Department": {
-          "departs": -0.4075182597431289,
-          "erreur_type": 0.00312473804989379
+          "departs": -0.4609428722851957,
+          "erreur_type": 0.008185349979463985
         },
         "YearsWithCurrManager": {
-          "departs": -0.35734567197154016,
-          "erreur_type": 0.0068807527801603135
+          "departs": -0.36047788735232467,
+          "erreur_type": 0.019684687713949045
+        },
+        "NumCompaniesWorked": {
+          "departs": 0.2926745543302088,
+          "erreur_type": 0.015515048402452283
         }
       }
     },
@@ -233,27 +233,27 @@
       "salaries": 26,
       "departs_observes": 1,
       "departs_attendus": 1.1797873389332025,
-      "reference": 3.101212873384105,
+      "reference": 4.487075254197691,
       "principales_contributions": {
         "MonthlyIncome": {
-          "departs": -1.0873211886698935,
-          "erreur_type": 0.012334359824267518
+          "departs": -1.240592911348488,
+          "erreur_type": 0.02357480507656649
         },
         "OverTime": {
-          "departs": -0.4615833409090542,
-          "erreur_type": 0.005291208104244886
-        },
-        "NumCompaniesWorked": {
-          "departs": 0.3837843262031315,
-          "erreur_type": 0.007861806998408662
-        },
-        "YearsSinceLastPromotion": {
-          "departs": 0.34329682947676543,
-          "erreur_type": 0.006730577536754518
+          "departs": -0.5048253631331657,
+          "erreur_type": 0.006308226842484243
         },
         "JobRole": {
-          "departs": -0.31007002671177897,
-          "erreur_type": 0.008465130770593144
+          "departs": -0.4074922413200329,
+          "erreur_type": 0.020613497921969905
+        },
+        "Age": {
+          "departs": -0.4037574864745208,
+          "erreur_type": 0.012276174783457196
+        },
+        "TotalWorkingYears": {
+          "departs": -0.3760843154714231,
+          "erreur_type": 0.015874185939029672
         }
       }
     },
@@ -261,27 +261,27 @@
       "salaries": 97,
       "departs_observes": 21,
       "departs_attendus": 14.415095682662757,
-      "reference": 11.569909566086853,
+      "reference": 16.74024229450677,
       "principales_contributions": {
         "JobRole": {
-          "departs": -4.200952351363952,
-          "erreur_type": 0.03231113760081038
+          "departs": -4.677903652056847,
+          "erreur_type": 0.06305791574376346
         },
         "MonthlyIncome": {
-          "departs": 1.810963877855376,
-          "erreur_type": 0.024842652976439658
+          "departs": 1.6416880425364362,
+          "erreur_type": 0.056277077855913286
         },
         "StockOptionLevel": {
-          "departs": 1.6131243339390968,
-          "erreur_type": 0.022402505218699513
+          "departs": 0.9511753548966942,
+          "erreur_type": 0.03501018473141758
         },
-        "Age": {
-          "departs": 1.1864965066878317,
-          "erreur_type": 0.014561673849695821
+        "Department": {
+          "departs": -0.9449386620414466,
+          "erreur_type": 0.009219088663226398
         },
-        "RelationshipSatisfaction": {
-          "departs": 1.0813105972877632,
-          "erreur_type": 0.010027626309872922
+        "JobInvolvement": {
+          "departs": -0.9195962361452567,
+          "erreur_type": 0.015454875164799126
         }
       }
     },
@@ -289,27 +289,27 @@
       "salaries": 87,
       "departs_observes": 12,
       "departs_attendus": 14.498743110976314,
-      "reference": 10.377135384016043,
+      "reference": 15.014444119815352,
       "principales_contributions": {
         "JobRole": {
-          "departs": 2.142444498338679,
-          "erreur_type": 0.02260739777966035
-        },
-        "Department": {
-          "departs": 1.6651801718743728,
-          "erreur_type": 0.008353338738391784
+          "departs": 1.8959974563301176,
+          "erreur_type": 0.0316622359134947
         },
         "MonthlyIncome": {
-          "departs": -1.6549899113505506,
-          "erreur_type": 0.0214108727645924
+          "departs": -1.8083849355675892,
+          "erreur_type": 0.05081410138725539
         },
-        "StockOptionLevel": {
-          "departs": 1.1294336284965376,
-          "erreur_type": 0.023207861689670505
+        "Department": {
+          "departs": 1.6852082530034183,
+          "erreur_type": 0.024988730600390835
         },
         "YearsWithCurrManager": {
-          "departs": -0.8391375769483632,
-          "erreur_type": 0.011795472731250011
+          "departs": -0.7675512563954269,
+          "erreur_type": 0.024910327383764377
+        },
+        "JobSatisfaction": {
+          "departs": -0.5439453175945751,
+          "erreur_type": 0.007837560428305768
         }
       }
     },
@@ -317,27 +317,27 @@
       "salaries": 31,
       "departs_observes": 11,
       "departs_attendus": 11.607188994341861,
-      "reference": 3.69759996441951,
+      "reference": 5.349974341543401,
       "principales_contributions": {
         "MonthlyIncome": {
-          "departs": 1.898437778604917,
-          "erreur_type": 0.010221363110761448
+          "departs": 1.884190501038166,
+          "erreur_type": 0.012616840014294303
         },
         "JobRole": {
-          "departs": 1.0936655272189786,
-          "erreur_type": 0.008067171454362433
+          "departs": 0.9421846128843262,
+          "erreur_type": 0.012948206051367935
         },
         "Age": {
-          "departs": 1.0163084234250745,
-          "erreur_type": 0.009750556534930196
-        },
-        "StockOptionLevel": {
-          "departs": 0.8456286956635273,
-          "erreur_type": 0.012601426100465433
+          "departs": 0.7340503633442885,
+          "erreur_type": 0.024945746651582994
         },
         "TotalWorkingYears": {
-          "departs": 0.7273923775384842,
-          "erreur_type": 0.008600250290255915
+          "departs": 0.6409661920938509,
+          "erreur_type": 0.010846838182884302
+        },
+        "Department": {
+          "departs": 0.6396759794166286,
+          "erreur_type": 0.013514474776297308
         }
       }
     }
