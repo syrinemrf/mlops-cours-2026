@@ -3,16 +3,16 @@
   "model_name": "scoring-model",
   "model_alias": "champion",
   "model_version": "9",
-  "run_id": "2f05f4cea27949509c2bb6e60ad47980",
+  "run_id": "06f69bed9bc447d3a257cb6b98a65141",
   "target": "Attrition",
   "positive_class": "Yes",
   "threshold": 0.5,
   "threshold_source": "param decision_threshold du run",
-  "launched_by": "airflow",
+  "launched_by": "kfp",
   "run_metrics": {
-    "roc_auc": 0.8368507192695321,
-    "average_precision": 0.647036187132107,
-    "business_cost": 35.0
+    "roc_auc": 0.8019639934533551,
+    "average_precision": 0.5370844847859803,
+    "business_cost": 36.0
   },
   "features": {
     "numeric": [
@@ -48,6 +48,6 @@
     ]
   },
   "onnx_opset": 17,
-  "onnx_sha256": "f790d31c6cac7604ab5bca091f634a6bbc1cf80538cf4b3cb7e405027158c54e",
-  "exported_at": "2026-11-10T18:15:47+00:00"
+  "onnx_sha256": "5bfddac9f5a260d564fcbfa4715d147fdbfe2d9a63ecfc7a0c7e23dde362a943",
+  "exported_at": "2026-12-18T20:37:43+00:00"
 }
