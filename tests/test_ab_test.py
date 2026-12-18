@@ -163,3 +163,12 @@ def test_jeton_obligatoire_et_unite_inconnue(router, monkeypatch):
     assert unknown.status_code == 404
     monkeypatch.delenv("AB_TOKEN")
     assert http.get("/result", headers={"Authorization": "Bearer "}).status_code == 401
+
+
+def test_comparaison_appariee():
+    from ab_test.paired import paired_difference
+
+    a = np.array([1.0, 0.0, 1.0, 0.0] * 50)
+    assert paired_difference(a, a) == {"diff": 0.0, "ci": [0.0, 0.0], "n": 200}
+    worse = paired_difference(a, a + 1)
+    assert worse["diff"] == 1.0 and worse["ci"] == [1.0, 1.0]

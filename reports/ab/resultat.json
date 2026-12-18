@@ -1,0 +1,24 @@
+{
+  "experiment": "champion-v9-contre-v7",
+  "diff": 0.006802721088435368,
+  "ci": [
+    -0.06802721088435373,
+    0.08163265306122448
+  ],
+  "n": {
+    "A": 147,
+    "B": 147
+  },
+  "cost": {
+    "A": 0.11564625850340136,
+    "B": 0.12244897959183673
+  },
+  "needed": {
+    "A": 1836,
+    "B": 1836
+  },
+  "detectable_effect": 0.10600750098252444,
+  "srm_p_value": 1.0,
+  "enough_units": false,
+  "verdict": "pas de différence détectable, effectif insuffisant pour conclure"
+}
