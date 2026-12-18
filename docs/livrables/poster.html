@@ -1,0 +1,24 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Poster — Prédire les départs de salariés</title>
+<style>
+@page{size:594mm 841mm;margin:0}
+*{box-sizing:border-box}body{margin:0;width:594mm;height:840mm;padding:24mm 26mm;font:25pt/1.35 "Segoe UI",Arial,sans-serif;color:#191919;display:flex;flex-direction:column;justify-content:space-between}
+h1{font-size:76pt;line-height:1.05;margin:0 0 5mm}h2{font-size:38pt;margin:0 0 4mm;color:#174f94}p{margin:0 0 4mm}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16mm}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:9mm 15mm}
+.box{border:1mm solid #174f94;border-radius:4mm;padding:6mm;position:relative;font-size:23pt}.box b{display:block;font-size:28pt}
+.box:not(:nth-child(4n)):after{content:"→";position:absolute;right:-12.5mm;top:28%;font-size:40pt;color:#174f94}
+.num b{display:block;font-size:72pt;line-height:1.1;color:#174f94;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:24pt}th,td{border-bottom:.5mm solid #ccc;padding:2.2mm 2mm;text-align:left}.n{text-align:right;font-variant-numeric:tabular-nums}
+.ext{border:1mm solid #bbb;border-radius:4mm;padding:8mm}.todo{background:#fff3cd;border:1mm dashed #b88600}
+.qr{width:68mm;height:68mm}img.c{width:100%}.q{display:flex;gap:10mm;align-items:center;font-size:23pt}
+</style></head><body>
+<header><h1>Prédire les départs de salariés, du notebook à la production</h1><p>Syrine Maaref · Mohamed Aziz Kouch · Groupe : <mark>à compléter</mark> · <mark>BROUILLON</mark></p></header>
+<section class="g2"><div><h2>Le problème</h2><p>Repérer tôt les risques de départ, sans jamais décider à la place d'un humain. 1 470 profils fictifs (IBM HR), 16 % de départs.</p></div>
+<div><h2>Le coût des erreurs</h2><p>Départ manqué : 1 · Fausse alerte : 1. Valeurs provisoires, à fixer avec le métier.</p></div></section>
+<section><h2>La chaîne complète</h2><div class="g4"><div class="box"><b>Données</b>DVC, contrat de qualité</div><div class="box"><b>Pipeline</b>Kubeflow, trois contrôles</div><div class="box"><b>Registre</b>MLflow, champion</div><div class="box"><b>Image</b>GitHub Actions, ONNX</div><div class="box"><b>Déploiement</b>Argo CD lit Git</div><div class="box"><b>Service</b>KServe, canary 10 %</div><div class="box"><b>Surveillance</b>Prometheus, Grafana</div><div class="box"><b>Retour</b>une dérive relance le pipeline</div></div></section>
+<section class="g4 num"><div><b>18 min</b>de la dérive détectée au modèle promu</div><div><b>12 min</b>pour recevoir l'alerte de dérive</div><div><b>0,802</b>ROC AUC du modèle en production</div><div><b>60 → 13</b>vulnérabilités élevées dans l'image</div></section>
+<section class="g2"><div><h2>Surveiller</h2><img class="c" src="tableau-derive.png" alt="Tableau de bord"><p style="font-size:21pt">2 variables déformées, 2 détectées sur 27, aucune erreur de service.</p></div>
+<div><h2>Équité : qui est repéré ?</h2><table><tr><th>Groupe</th><th class="n">Signalés</th><th class="n">Départs repérés</th></tr><tr><td>Moins de 30 ans</td><td class="n">10 %</td><td class="n">35 %</td></tr><tr><td>45 ans et plus</td><td class="n">2 %</td><td class="n">11 %</td></tr><tr><td>Femmes</td><td class="n">5 %</td><td class="n">31 %</td></tr><tr><td>Hommes</td><td class="n">5 %</td><td class="n">26 %</td></tr><tr><td>Célibataires</td><td class="n">11 %</td><td class="n">36 %</td></tr><tr><td>Mariés</td><td class="n">3 %</td><td class="n">22 %</td></tr></table><p style="margin-top:5mm">Coût : 36, contre 47 sans modèle. L'âge et la situation familiale sont exclus du modèle, mais d'autres variables les révèlent.</p></div></section>
+<section class="g2"><div class="ext"><h2>Extension : test A/B</h2><p>Le modèle promu automatiquement est-il meilleur ? Sur 147 profils par modèle : <b>pas de différence détectable</b> (écart +0,007, IC 95 % [−0,068 ; +0,082]). Il en faudrait 1 836 par modèle.</p></div><div class="ext todo"><h2>Extension d'Aziz</h2><p>À compléter.</p></div></section>
+<section class="g2"><div><h2>Recherche</h2><p>Reproduction de Jia (2026), puis prolongement : annoncer le nombre de départs par métier <b>avec sa marge d'erreur</b>. En simulation, calibrer XGBoost rapproche les intervalles de l'objectif de 90 %.</p></div>
+<div style="display:flex;gap:14mm"><div class="q"><div class="qr todo" style="display:flex;align-items:center;text-align:center;padding:4mm">QR du projet en ligne : après le déploiement</div></div><div class="q"><img class="qr" src="../qr-repo.png" alt="QR du dépôt"><span>Le code<br><span style="font-size:17pt">github.com/syrinemrf/<br>mlops-cours-2026</span></span></div></div></section>
+</body></html>
