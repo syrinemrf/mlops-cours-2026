@@ -14,6 +14,14 @@ from sklearn.model_selection import train_test_split
 from src import download
 from src.dataset_config import load_config
 
+CFG = load_config()
+QUANTITATIVE = CFG.numeric[0]
+ORDINAL = next(
+    col
+    for col, levels in download.ORDINAL_LEVELS.items()
+    if "Below College" in (levels.values() if isinstance(levels, dict) else levels)
+)
+
 
 @pytest.fixture
 def source_frame():
@@ -22,11 +30,11 @@ def source_frame():
     row.update(download.CONSTANTS)
     frame = pd.DataFrame([row] * 1470, columns=download.SOURCE_COLUMNS)
     frame[download.ID_COLUMN] = range(1, 1471)
-    frame["Attrition"] = ["Yes"] * 237 + ["No"] * 1233
+    frame[CFG.target] = [CFG.positive_class] * 237 + ["No"] * 1233
     frame["Age"] = [20, 40] * 735
     # Keep all other source fields variable, except the three declared constants.
     for col in download.SOURCE_COLUMNS:
-        if col in download.CONSTANTS or col in {"Attrition", "Age", download.ID_COLUMN}:
+        if col in download.CONSTANTS or col in {CFG.target, "Age", download.ID_COLUMN}:
             continue
         if col in download.TEXT_DOMAINS:
             values = sorted(download.TEXT_DOMAINS[col])
@@ -58,7 +66,7 @@ def test_export_separates_predictors_sensitive_and_identifier(payload_and_cfg):
     assert X.shape == (1470, 27) and y.sum() == 237
     assert not {"EmployeeNumber", *download.CONSTANTS, *cfg.extra_sensitive} & set(X)
     assert not cfg.sensitive_frame(frame).isna().any().any()
-    assert frame["Education"].str.contains("Below College|College").all()
+    assert frame[ORDINAL].str.contains("Below College|College").all()
     assert report["missing_values"] == report["duplicate_rows"] == 0
 
 
@@ -115,13 +123,13 @@ def test_source_validation_rejects_drift(source_frame, defect):
     elif defect == "identifier":
         frame.loc[1, "EmployeeNumber"] = frame.loc[0, "EmployeeNumber"]
     elif defect == "target":
-        frame.loc[0, "Attrition"] = "Maybe"
+        frame.loc[0, CFG.target] = "Maybe"
     elif defect == "constant":
         frame["StandardHours"] = 40
     elif defect == "integer":
-        frame["DailyRate"] = frame["DailyRate"].astype(float) + 0.1
+        frame[QUANTITATIVE] = frame[QUANTITATIVE].astype(float) + 0.1
     elif defect == "ordinal":
-        frame.loc[0, "Education"] = 6
+        frame.loc[0, ORDINAL] = 6
     elif defect == "category":
         frame.loc[0, "Gender"] = "Unexpected"
     with pytest.raises(ValueError):

@@ -26,8 +26,8 @@ def test_psi_is_zero_on_identical_and_large_on_shifted():
 
 
 def test_psi_categorical_handles_new_category():
-    ref = pd.Series(["No"] * 70 + ["Yes"] * 30)
-    cur = pd.Series(["No"] * 40 + ["Yes"] * 40 + ["Other"] * 20)
+    ref = pd.Series(["a"] * 70 + ["b"] * 30)
+    cur = pd.Series(["a"] * 40 + ["b"] * 40 + ["c"] * 20)
     assert np.isfinite(psi(ref, cur, numeric=False))
     assert psi(ref, cur, numeric=False) > DRIFT["psi_threshold"]
 

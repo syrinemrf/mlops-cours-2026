@@ -69,7 +69,7 @@ def test_pipeline_fits_train_only_and_accepts_unseen_categories(model_type, para
     frame = pd.DataFrame({c: [1.0, 2.0, 3.0, 4.0, 5.0, 6.0] for c in cfg.numeric})
     for c in cfg.categorical:
         frame[c] = ["a", "b"] * 3
-    frame[cfg.target] = ["Yes", "No"] * 3
+    frame[cfg.target] = [cfg.positive_class, "No"] * 3
     frame["Age"] = 30
     frame["Gender"] = "Female"
     frame["MaritalStatus"] = "Single"
