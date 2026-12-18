@@ -62,10 +62,11 @@ d'entraînement (PSI > 0,25). La valeur de l'alerte est la part de variables en 
 
 ## ScoringPositiveRateShift
 
-**Signification** : le taux de décisions positives (ici : refus de crédit) des 5 dernières
+**Signification** : le taux de décisions positives (ici : départs prédits) des 5 dernières
 minutes s'écarte de plus de 10 points de celui des 6 dernières heures.
 
-**Confirmer** : dashboard, rangée « Modèle » : taux de refus global et par groupe sensible.
+**Confirmer** : dashboard, rangée « Modèle » : taux de départs prédits. Les groupes sensibles (âge, genre, statut
+marital) ne sont pas envoyés à l'API : leur suivi se fait hors ligne (Lab 8).
 Le score moyen a-t-il bougé aussi ? Si oui : changement des demandes (voir le drift) ; si non :
 changement de seuil ou de version (comparer `ml_model_info` par révision).
 

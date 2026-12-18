@@ -37,7 +37,7 @@ spec:
           expr: |
             histogram_quantile(0.95,
               sum by (namespace, le) (rate(ml_inference_latency_seconds_bucket{isvc="scoring-model"}[5m])))
-        # Taux de décisions positives (classe positive de dataset.yaml : ici, refus du crédit)
+        # Taux de décisions positives (classe positive de dataset.yaml : ici, départ prédit)
         - record: scoring:positive_rate:ratio_rate5m
           expr: |
             sum by (namespace) (rate(ml_predictions_total{isvc="scoring-model",outcome="1"}[5m]))
@@ -92,7 +92,7 @@ spec:
             drift_share: "{{ $value }}"
             runbook: "monitoring/runbooks.md#scoringdatadrift"
 
-        # Taux de refus anormal : 5 dernières minutes comparées aux 6 dernières heures
+        # Taux de départs prédits anormal : 5 dernières minutes comparées aux 6 dernières heures
         - alert: ScoringPositiveRateShift
           expr: |
             abs(scoring:positive_rate:ratio_rate5m{namespace="scoring"}

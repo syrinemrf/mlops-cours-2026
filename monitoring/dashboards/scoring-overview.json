@@ -272,7 +272,7 @@
     {
       "type": "timeseries",
       "id": 7,
-      "title": "Décisions par seconde (outcome 1 = classe positive : refus)",
+      "title": "Décisions par seconde (outcome 1 = classe positive : départ prédit)",
       "description": "Empilé : volume total et part de chaque décision.",
       "datasource": {
         "type": "prometheus",
