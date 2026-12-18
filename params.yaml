@@ -58,3 +58,8 @@ drift:
       OverTime:
         value: "Yes"
         rate: 0.4
+  # Lab 6 : lot du ré-entraînement continu = simulation ci-dessus, avec ces facteurs.
+  # Sur les 1470 lignes, MonthlyIncome x 0.8 donne un PSI de 0.248 (3/31 colonnes, sous
+  # le seuil) ; x 0.75 donne 0.362 (4/31) et respecte toujours le contrat (103 contrôles).
+  ct_scale:
+    MonthlyIncome: 0.75
