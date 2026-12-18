@@ -172,3 +172,21 @@ def test_comparaison_appariee():
     assert paired_difference(a, a) == {"diff": 0.0, "ci": [0.0, 0.0], "n": 200}
     worse = paired_difference(a, a + 1)
     assert worse["diff"] == 1.0 and worse["ci"] == [1.0, 1.0]
+
+
+def test_les_compteurs_survivent_a_un_redemarrage(router):
+    module, api = router
+    for unit in ("7", "8", "9"):
+        api.post("/predict", json={"unit_id": unit, "instance": {}})
+    api.post("/outcomes", json={"unit_id": "7", "label": 1}, headers=AUTH)
+    api.post("/outcomes", json={"unit_id": "8", "label": 0}, headers=AUTH)
+
+    def counters(text: str) -> list[str]:
+        names = ("ab_predictions_total{", "ab_outcomes_total{", "ab_cost_total{")
+        return sorted(line for line in text.splitlines() if line.startswith(names))
+
+    before = counters(api.get("/metrics").text)
+    assert sum(float(line.split()[-1]) for line in before if "predictions" in line) == 3
+    assert sum(float(line.split()[-1]) for line in before if "cost" in line) == 1
+    restarted = importlib.reload(module)
+    assert counters(TestClient(restarted.app).get("/metrics").text) == before

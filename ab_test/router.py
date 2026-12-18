@@ -60,6 +60,21 @@ for _arm in ("A", "B"):  # séries présentes dès le départ : pas de trou dans
     ERRORS.labels(_arm)
 
 
+def count_outcome(variant: str, label: int, decision: int) -> None:
+    result = {(1, 1): "tp", (0, 0): "tn", (1, 0): "fn", (0, 1): "fp"}[label, decision]
+    OUTCOMES.labels(variant, result).inc()
+    cost = unit_costs([label], [decision], cfg.cost_false_negative, cfg.cost_false_positive)
+    COST.labels(variant).inc(float(cost[0]))
+
+
+# Après un redémarrage, les compteurs reprennent l'état de la base : sans cela, le dashboard
+# repartirait de zéro alors que l'expérience continue.
+for _variant, _decision in store.exposed(exp.name):
+    PREDICTIONS.labels(_variant, str(_decision)).inc()
+for _variant, _label, _decision in store.joined(exp.name):
+    count_outcome(_variant, _label, _decision)
+
+
 class Request(BaseModel):
     unit_id: str = Field(min_length=1, max_length=128)
     instance: dict[str, Any]
@@ -135,10 +150,7 @@ def outcomes(item: Outcome):
     if known is None:
         return {"recorded": False}
     variant, decision = known
-    result = {(1, 1): "tp", (0, 0): "tn", (1, 0): "fn", (0, 1): "fp"}[item.label, decision]
-    OUTCOMES.labels(variant, result).inc()
-    cost = unit_costs([item.label], [decision], cfg.cost_false_negative, cfg.cost_false_positive)
-    COST.labels(variant).inc(float(cost[0]))
+    count_outcome(variant, item.label, decision)
     return {"recorded": True}
 
 

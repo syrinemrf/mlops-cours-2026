@@ -1,5 +1,5 @@
 # Routeur A/B. Contexte = racine du repo :
-#   docker build -f ab_test/Dockerfile -t localhost:5001/ab-router:1.0.0 .
+#   docker build -f ab_test/Dockerfile -t localhost:5001/ab-router:1.0.1 .
 FROM python:3.12-slim
 RUN pip install --no-cache-dir fastapi==0.142.2 uvicorn==0.54.0 httpx==0.28.1 \
       prometheus-client==0.24.1 pyyaml==6.0.3 numpy==2.5.3 pandas==2.3.3 \

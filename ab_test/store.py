@@ -59,6 +59,13 @@ class Store:
             )
         return (row[0], row[1]) if cursor.rowcount == 1 else None
 
+    def exposed(self, experiment: str) -> list[tuple[str, int]]:
+        """(variante, décision) de chaque unité déjà exposée."""
+        with self._lock:
+            return self._db.execute(
+                "SELECT variant, decision FROM exposures WHERE experiment = ?", (experiment,)
+            ).fetchall()
+
     def joined(self, experiment: str) -> list[tuple[str, int, int]]:
         """(variante, étiquette, décision) pour chaque unité dont la vérité est connue."""
         with self._lock:

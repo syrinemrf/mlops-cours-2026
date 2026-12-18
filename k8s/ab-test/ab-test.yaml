@@ -78,7 +78,7 @@ spec:
       securityContext: {fsGroup: 10001}
       containers:
         - name: router
-          image: localhost:5001/ab-router:1.0.0
+          image: localhost:5001/ab-router:1.0.1
           ports: [{containerPort: 8090, name: http}]
           env:
             - name: AB_TOKEN

@@ -53,6 +53,12 @@ dérivé. C'est une recommandation ; la gate n'a pas été modifiée.
   visées (5 % et 80 %, aux tolérances du test près).
 - Panne d'un bras : erreur renvoyée, sans bascule vers l'autre modèle.
 
+- Répétition complète sur une base vide : résultat identique à `resultat.json`.
+- Redémarrage du routeur : les compteurs sont rechargés depuis la base. La première version les
+  remettait à zéro et vidait le dashboard ; le défaut est corrigé et couvert par un test.
+
+![Dashboard du test A/B](dashboard.png)
+
 ## Limites
 
 Profils synthétiques rejoués en une fois, alors que la règle prévoit 14 jours en réel. La vérité
@@ -61,7 +67,7 @@ terrain est connue d'avance. L'intervalle bootstrap traite les profils comme ind
 ## Rejouer
 
 ```bash
-docker build -f ab_test/Dockerfile -t localhost:5001/ab-router:1.0.0 . && docker push localhost:5001/ab-router:1.0.0
+docker build -f ab_test/Dockerfile -t localhost:5001/ab-router:1.0.1 . && docker push localhost:5001/ab-router:1.0.1
 kubectl create namespace ab-test
 kubectl -n ab-test create secret generic ab-router --from-literal=token="$AB_TOKEN"
 kubectl apply -f k8s/ab-test/ab-test.yaml

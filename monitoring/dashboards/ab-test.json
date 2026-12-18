@@ -30,7 +30,11 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "min": 0
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
         },
         "overrides": []
       },
@@ -39,7 +43,8 @@
           "calcs": [
             "lastNotNull"
           ]
-        }
+        },
+        "graphMode": "none"
       },
       "targets": [
         {
@@ -71,7 +76,11 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "min": 0
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
         },
         "overrides": []
       },
@@ -80,7 +89,8 @@
           "calcs": [
             "lastNotNull"
           ]
-        }
+        },
+        "graphMode": "none"
       },
       "targets": [
         {
@@ -112,7 +122,11 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "min": 0
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
         },
         "overrides": []
       },
@@ -121,7 +135,8 @@
           "calcs": [
             "lastNotNull"
           ]
-        }
+        },
+        "graphMode": "none"
       },
       "targets": [
         {
