@@ -1,0 +1,345 @@
+{
+  "modele": "LogisticRegression",
+  "traitement": "none",
+  "calibration": "sigmoid",
+  "base": 0.15406779547340804,
+  "residu_additivite_max": 2.220446049250313e-16,
+  "groupes": {
+    "Department=Human Resources": {
+      "salaries": 19,
+      "departs_observes": 3,
+      "departs_attendus": 3.2441790482003197,
+      "reference": 2.9272881139947526,
+      "principales_contributions": {
+        "EducationField": {
+          "departs": 1.0479334310339457,
+          "erreur_type": 0.022911773573648295
+        },
+        "JobRole": {
+          "departs": 0.664635587253874,
+          "erreur_type": 0.005051082431873465
+        },
+        "Department": {
+          "departs": -0.6096573186668729,
+          "erreur_type": 0.006458228662248078
+        },
+        "OverTime": {
+          "departs": -0.5082495547704051,
+          "erreur_type": 0.012143331002279309
+        },
+        "JobInvolvement": {
+          "departs": -0.23381547745906095,
+          "erreur_type": 0.0068658695008733065
+        }
+      }
+    },
+    "Department=Research & Development": {
+      "salaries": 293,
+      "departs_observes": 44,
+      "departs_attendus": 35.529454532768526,
+      "reference": 45.141864073708554,
+      "principales_contributions": {
+        "JobRole": {
+          "departs": -4.3889371609087044,
+          "erreur_type": 0.03699049428369602
+        },
+        "OverTime": {
+          "departs": -2.8239367123237673,
+          "erreur_type": 0.08943515320366294
+        },
+        "MaritalStatus": {
+          "departs": 2.538577966130403,
+          "erreur_type": 0.02597973589114271
+        },
+        "BusinessTravel": {
+          "departs": 2.2958921988935885,
+          "erreur_type": 0.05652930072632655
+        },
+        "EducationField": {
+          "departs": -2.2803354600374903,
+          "erreur_type": 0.023717708053853728
+        }
+      }
+    },
+    "Department=Sales": {
+      "salaries": 129,
+      "departs_observes": 24,
+      "departs_attendus": 26.23477487189073,
+      "reference": 19.87474561606964,
+      "principales_contributions": {
+        "JobRole": {
+          "departs": 5.993123976749311,
+          "erreur_type": 0.03445604029947826
+        },
+        "MaritalStatus": {
+          "departs": 1.0904665671164722,
+          "erreur_type": 0.01790357717563664
+        },
+        "JobSatisfaction": {
+          "departs": -1.0553743780571923,
+          "erreur_type": 0.023004729420762586
+        },
+        "WorkLifeBalance": {
+          "departs": -1.0234997234538397,
+          "erreur_type": 0.017885763512432182
+        },
+        "Department": {
+          "departs": 1.0176001111008517,
+          "erreur_type": 0.008944766248685917
+        }
+      }
+    },
+    "JobRole=Healthcare Representative": {
+      "salaries": 36,
+      "departs_observes": 4,
+      "departs_attendus": 2.3680509747845173,
+      "reference": 5.546440637042689,
+      "principales_contributions": {
+        "JobRole": {
+          "departs": -2.15895336159999,
+          "erreur_type": 0.010608634831119557
+        },
+        "OverTime": {
+          "departs": -0.5762576949229916,
+          "erreur_type": 0.015339720567110035
+        },
+        "NumCompaniesWorked": {
+          "departs": 0.4258824277328512,
+          "erreur_type": 0.008847241363677425
+        },
+        "EducationField": {
+          "departs": -0.3581379359750862,
+          "erreur_type": 0.005492900303155745
+        },
+        "Age": {
+          "departs": -0.3157311846408039,
+          "erreur_type": 0.0042316838823040805
+        }
+      }
+    },
+    "JobRole=Human Resources": {
+      "salaries": 15,
+      "departs_observes": 3,
+      "departs_attendus": 3.0661553059600024,
+      "reference": 2.3110169321011207,
+      "principales_contributions": {
+        "EducationField": {
+          "departs": 0.8846754917198386,
+          "erreur_type": 0.02079438799813243
+        },
+        "JobRole": {
+          "departs": 0.7347625907292936,
+          "erreur_type": 0.004923168494244514
+        },
+        "Department": {
+          "departs": -0.5163443463074561,
+          "erreur_type": 0.0056575122811232505
+        },
+        "OverTime": {
+          "departs": -0.3206266090689394,
+          "erreur_type": 0.012963371480681633
+        },
+        "YearsSinceLastPromotion": {
+          "departs": -0.2432903221842875,
+          "erreur_type": 0.006594678897536954
+        }
+      }
+    },
+    "JobRole=Laboratory Technician": {
+      "salaries": 77,
+      "departs_observes": 14,
+      "departs_attendus": 16.463405510902625,
+      "reference": 11.86322025145242,
+      "principales_contributions": {
+        "JobRole": {
+          "departs": 5.630518862863181,
+          "erreur_type": 0.020574569136360327
+        },
+        "OverTime": {
+          "departs": -2.113648741471439,
+          "erreur_type": 0.027209494583364604
+        },
+        "MaritalStatus": {
+          "departs": 1.2241467911985804,
+          "erreur_type": 0.021650334578468704
+        },
+        "TotalWorkingYears": {
+          "departs": 1.1821669465896711,
+          "erreur_type": 0.02295442977567116
+        },
+        "BusinessTravel": {
+          "departs": 1.1434514471179424,
+          "erreur_type": 0.01925042820325914
+        }
+      }
+    },
+    "JobRole=Manager": {
+      "salaries": 28,
+      "departs_observes": 1,
+      "departs_attendus": 0.7215398764089381,
+      "reference": 4.313898273255425,
+      "principales_contributions": {
+        "OverTime": {
+          "departs": -0.9245360245628234,
+          "erreur_type": 0.011691282647420427
+        },
+        "TotalWorkingYears": {
+          "departs": -0.8772931715802289,
+          "erreur_type": 0.01721716709230522
+        },
+        "YearsSinceLastPromotion": {
+          "departs": 0.7511972874929138,
+          "erreur_type": 0.014431270546529788
+        },
+        "Age": {
+          "departs": -0.5885220886886546,
+          "erreur_type": 0.021075807858655808
+        },
+        "YearsInCurrentRole": {
+          "departs": -0.38866086080887496,
+          "erreur_type": 0.00836136643583284
+        }
+      }
+    },
+    "JobRole=Manufacturing Director": {
+      "salaries": 44,
+      "departs_observes": 4,
+      "departs_attendus": 3.207443808599147,
+      "reference": 6.778983000829954,
+      "principales_contributions": {
+        "JobRole": {
+          "departs": -2.0261390167054887,
+          "erreur_type": 0.011393741133368655
+        },
+        "Age": {
+          "departs": -0.36017026221421616,
+          "erreur_type": 0.006897155912169651
+        },
+        "JobInvolvement": {
+          "departs": -0.3498403084313142,
+          "erreur_type": 0.0045375232980022166
+        },
+        "TotalWorkingYears": {
+          "departs": -0.34012334911605707,
+          "erreur_type": 0.004992347028525828
+        },
+        "MaritalStatus": {
+          "departs": 0.30858471955485434,
+          "erreur_type": 0.0026631557651417325
+        }
+      }
+    },
+    "JobRole=Research Director": {
+      "salaries": 26,
+      "departs_observes": 1,
+      "departs_attendus": 0.43870293800439575,
+      "reference": 4.005762682308609,
+      "principales_contributions": {
+        "JobRole": {
+          "departs": -1.5744919390782763,
+          "erreur_type": 0.02494638104707175
+        },
+        "TotalWorkingYears": {
+          "departs": -0.6170926110411801,
+          "erreur_type": 0.020627448389610854
+        },
+        "OverTime": {
+          "departs": -0.5312193661377824,
+          "erreur_type": 0.0064839590290756595
+        },
+        "YearsSinceLastPromotion": {
+          "departs": 0.49175611473865877,
+          "erreur_type": 0.027124871031984018
+        },
+        "Age": {
+          "departs": -0.466845660172124,
+          "erreur_type": 0.019802370033649284
+        }
+      }
+    },
+    "JobRole=Research Scientist": {
+      "salaries": 97,
+      "departs_observes": 21,
+      "departs_attendus": 12.695000355165527,
+      "reference": 14.94457616092058,
+      "principales_contributions": {
+        "JobRole": {
+          "departs": -4.08262459976162,
+          "erreur_type": 0.01060917140691107
+        },
+        "TotalWorkingYears": {
+          "departs": 1.1423436251818493,
+          "erreur_type": 0.017663752174238184
+        },
+        "JobInvolvement": {
+          "departs": -1.0802543876747035,
+          "erreur_type": 0.013299839946486995
+        },
+        "MaritalStatus": {
+          "departs": 1.0243117932818608,
+          "erreur_type": 0.010963700069369533
+        },
+        "YearsInCurrentRole": {
+          "departs": 0.9759379754789596,
+          "erreur_type": 0.00646036564237163
+        }
+      }
+    },
+    "JobRole=Sales Executive": {
+      "salaries": 87,
+      "departs_observes": 12,
+      "departs_attendus": 13.34248602928458,
+      "reference": 13.403898206186499,
+      "principales_contributions": {
+        "JobRole": {
+          "departs": 1.4564861518730783,
+          "erreur_type": 0.00904487878430232
+        },
+        "JobSatisfaction": {
+          "departs": -1.038709311399258,
+          "erreur_type": 0.0067723586320835435
+        },
+        "Department": {
+          "departs": 0.6454499116348715,
+          "erreur_type": 0.005092554786036109
+        },
+        "EnvironmentSatisfaction": {
+          "departs": -0.640230893337367,
+          "erreur_type": 0.02087817474618299
+        },
+        "MaritalStatus": {
+          "departs": 0.6126250298357951,
+          "erreur_type": 0.01978354978270489
+        }
+      }
+    },
+    "JobRole=Sales Representative": {
+      "salaries": 31,
+      "departs_observes": 11,
+      "departs_attendus": 12.705623653749829,
+      "reference": 4.776101659675649,
+      "principales_contributions": {
+        "JobRole": {
+          "departs": 4.67505338086198,
+          "erreur_type": 0.029314298524152484
+        },
+        "TotalWorkingYears": {
+          "departs": 0.8313741668090066,
+          "erreur_type": 0.011152997938089479
+        },
+        "Age": {
+          "departs": 0.8012212597343431,
+          "erreur_type": 0.020228443630442253
+        },
+        "YearsInCurrentRole": {
+          "departs": 0.7044624962026238,
+          "erreur_type": 0.0148961826366018
+        },
+        "NumCompaniesWorked": {
+          "departs": -0.6367534508804785,
+          "erreur_type": 0.021520674258163255
+        }
+      }
+    }
+  }
+}
