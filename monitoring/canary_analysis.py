@@ -12,7 +12,7 @@ Garde-fous (tous doivent passer pour avancer) :
   2. erreurs   : taux de 5xx du canary <= max(1 %, 2 x celui de la stable) ;
   3. latence   : P95 du canary <= SLO et pas franchement plus lent que la stable ;
   4. scores    : distribution des scores proche de la stable (PSI < 0,25) ;
-  5. décisions : taux de décisions positives (refus) à moins de 10 points de la stable.
+  5. décisions : taux de décisions positives (départs prédits) à moins de 10 points de la stable.
 
 Décision : ROLLBACK si un garde-fou échoue, WAIT s'il manque des données, sinon étape
 suivante du canary (10 -> 50 -> 100 %). La décision est écrite dans reports/m7/ et

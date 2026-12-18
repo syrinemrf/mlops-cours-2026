@@ -43,7 +43,7 @@ CURRENT_PATH = env("CURRENT_PATH", "")  # si renseigné : CSV local au lieu de L
 WINDOW_MINUTES = int(env("WINDOW_MINUTES", "60"))
 MIN_ROWS = int(env("MIN_ROWS", "500"))  # en dessous, le test n'est pas fiable : on attend
 MAX_ROWS = int(env("MAX_ROWS", "5000"))  # les demandes les plus récentes de la fenêtre
-# PSI : l'indicateur historique du crédit (< 0,1 stable, 0,1-0,25 à surveiller, > 0,25 dérive)
+# PSI : indicateur de stabilité classique (< 0,1 stable, 0,1-0,25 à surveiller, > 0,25 dérive)
 DRIFT_METHOD = env("DRIFT_METHOD", "psi")
 DRIFT_THRESHOLD = float(env("DRIFT_THRESHOLD", "0.25"))
 PUSHGATEWAY_URL = env("PUSHGATEWAY_URL", "prometheus-pushgateway.monitoring:9091")

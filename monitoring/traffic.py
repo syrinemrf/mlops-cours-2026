@@ -11,7 +11,7 @@ Sans --drift, toutes les variables numériques sont multipliées par --factor.
 Exemples (depuis la racine du repo) :
   uv run python monitoring/traffic.py --url http://localhost:8000 --duration 60
   uv run python monitoring/traffic.py --mode drift --duration 300
-  uv run python monitoring/traffic.py --mode drift --drift age=0.6 --drift credit_amount=2.5
+  uv run python monitoring/traffic.py --mode drift --drift MonthlyIncome=0.6 --drift OverTime=Yes
 Par défaut, l'URL et l'en-tête Host viennent de SCORING_URL et ISVC_HOST (Lab 5).
 """
 
