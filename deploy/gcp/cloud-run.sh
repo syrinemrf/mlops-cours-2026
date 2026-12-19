@@ -9,7 +9,7 @@ set -euo pipefail
 REGION=${REGION:-europe-west1}
 NAME=${NAME:-scoring-api}
 IMAGE=ghcr.io/syrinemrf/mlops-cours-2026/scoring-api
-export CLOUDSDK_CORE_DISABLE_PROMPTS=1 MSYS_NO_PATHCONV=1
+export CLOUDSDK_CORE_DISABLE_PROMPTS=1
 g() { gcloud --project "$PROJECT" "$@"; }
 
 case "${1:-}" in

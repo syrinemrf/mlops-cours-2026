@@ -11,8 +11,10 @@ d'un poste à l'autre, seul l'identifiant du run est commun.
 
 ## Projet en ligne
 
-Pas encore déployé. Cible : Google Cloud Run, selon la
-[procédure](docs/deploiement-cloud.md). L'URL sera ajoutée ici.
+- **Adresse** : <https://scoring-api-652468440725.europe-west1.run.app/docs>
+- **Fournisseur** : Google Cloud Run (Belgique), selon la [procédure](docs/deploiement-cloud.md).
+- **État** : déployé et testé le 2026-12-19, puis supprimé pour ne rien facturer. Il sera redéployé à la
+  même adresse avant la soutenance.
 
 L'image publiée par la CI est autonome et écoute sur le port 8000 :
 `ghcr.io/syrinemrf/mlops-cours-2026/scoring-api:2.1.8` (modèle v9).
@@ -65,7 +67,7 @@ Champion **v9**, régression logistique, seuil 0,5, sur 294 profils de test :
 
 | ROC AUC | Coût métier | Départs repérés | Fausses alertes |
 |---|---|---|---|
-| 0,802 | 36 (47 sans modèle) | 13 sur 47 | 2 |
+| 0,817 | 36 (47 sans modèle) | 13 sur 47 | 2 |
 
 Limites, équité et sécurité : [model card](model-card/model-card.md).
 

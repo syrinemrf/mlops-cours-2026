@@ -1,6 +1,8 @@
 # Déploiement cloud — Google Cloud Run
 
-> **État au 2026-12-19 : préparé, pas encore déployé.** Le script n'a jamais été exécuté sur un compte Google Cloud.
+> **État au 2026-12-19 : déployé, testé, puis supprimé** pour ne rien facturer.
+> Adresse : <https://scoring-api-652468440725.europe-west1.run.app/docs> (projet `mlops-attrition-2026`). Cloud Run la construit avec le nom du service,
+> le numéro du projet et la région : elle reste donc la même après un nouveau déploiement.
 
 L'image publiée par la CI contient déjà le modèle : elle n'a besoin ni de MLflow ni du cluster.
 Cloud Run la lit directement sur GHCR et fournit l'URL HTTPS.
@@ -41,6 +43,11 @@ curl -fsS -X POST "$URL/predict" -H "Content-Type: application/json" -d @/tmp/re
 
 Le jour de la soutenance, appeler `/health` quelques minutes avant : le premier appel attend le
 démarrage du conteneur.
+
+## Essai sur Cloud Run
+
+Le 2026-12-19, sur les 294 profils de test envoyés par 8 clients : 0 échec, P50 87 ms, P95 111 ms.
+ROC AUC 0,817 et 13 départs repérés sur 47, comme en local. Trois requêtes invalides ont été refusées (422).
 
 ## Essai local
 

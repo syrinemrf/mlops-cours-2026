@@ -19,13 +19,13 @@ code{font-size:9pt}
 <section class="garde"><h1>Prédire les départs de salariés,<br>du notebook à la production</h1>
 <p>Mini-projet MLOps · jeu IBM HR Attrition · BROUILLON du 19 décembre 2026</p>
 <p>Syrine Maaref (@syrinemrf) — extension : test A/B<br>Mohamed Aziz Kouch (@MohamedAzizKouch) — extension : <mark>à compléter</mark></p>
-<p>Dépôt : <a href="https://github.com/syrinemrf/mlops-cours-2026">github.com/syrinemrf/mlops-cours-2026</a><br>Projet en ligne : <mark>URL à compléter</mark><br>Commit du tag <code>final</code> : <mark>à compléter</mark></p>
+<p>Dépôt : <a href="https://github.com/syrinemrf/mlops-cours-2026">github.com/syrinemrf/mlops-cours-2026</a><br>Projet en ligne : <a href="https://scoring-api-652468440725.europe-west1.run.app/docs">scoring-api-652468440725.europe-west1.run.app/docs</a><br>Commit du tag <code>final</code> : <mark>à compléter</mark></p>
 <p style="font-size:10pt;color:#555">Rédigé avec assistance IA. Les passages surlignés restent à compléter ou à valider par le binôme.</p></section>
 
 <h2>1. Résumé</h2>
 <p>Le projet prédit quels salariés risquent de partir, à partir de profils fictifs. L'objectif n'est pas le meilleur score, mais une chaîne complète : des données versionnées jusqu'au modèle surveillé en production.</p>
 <ul><li><b>Cycle automatique : 17 min 59 s</b> entre la détection d'une dérive et la promotion du nouveau modèle.</li>
-<li><b>Modèle en production (v9)</b> : ROC AUC 0,802, coût métier 36 contre 47 si l'on ne signale personne.</li>
+<li><b>Modèle en production (v9)</b> : ROC AUC 0,817, coût métier 36 contre 47 si l'on ne signale personne.</li>
 <li><b>Alerte de dérive reçue en 11 min 52 s</b>, sur les 2 variables déformées et aucune des 25 autres.</li></ul>
 <p>Notre principale leçon : la promotion automatique a choisi un modèle moins coûteux sur des données dérivées, mais le test A/B ne montre aucun gain sur la population habituelle.</p>
 
@@ -47,17 +47,20 @@ code{font-size:9pt}
 <h2>4. Modèle et validation</h2>
 <p>Régression logistique, seuil de décision 0,5. Une promotion demande une ROC AUC d'au moins 0,70 et un coût inférieur ou égal à celui du champion.</p>
 <table><tr><th>Sur les 294 profils de test</th><th class="n">v9 (production)</th><th class="n">v7 (précédente)</th><th class="n">Ne rien signaler</th></tr>
-<tr><td>ROC AUC</td><td class="n">0,802</td><td class="n">0,837</td><td class="n">0,5</td></tr>
+<tr><td>ROC AUC</td><td class="n">0,817</td><td class="n">0,837</td><td class="n">0,5</td></tr>
 <tr><td>Départs repérés sur 47</td><td class="n">13</td><td class="n">20</td><td class="n">0</td></tr>
 <tr><td>Fausses alertes</td><td class="n">2</td><td class="n">8</td><td class="n">0</td></tr>
 <tr><td>Coût</td><td class="n">36</td><td class="n">35</td><td class="n">47</td></tr></table>
-<p>La v9 a été promue sur un lot <b>dérivé</b>, où elle coûtait 36 contre 52 pour la v7. Sur le test habituel, les deux coûtent presque pareil. La v9 est plus prudente : moins de fausses alertes, mais plus de départs manqués.</p>
+<p>La v9 a été promue sur un lot <b>dérivé</b> (ROC AUC 0,802), où elle coûtait 36 contre 52 pour la v7. Sur le test habituel, les deux coûtent presque pareil. La v9 est plus prudente : moins de fausses alertes, mais plus de départs manqués.</p>
 <p><b>Ce que bloquent les gates</b> : un lot corrompu a été refusé sur ses trois défauts, avant tout entraînement. Une dérive n'est signalée que si le test statistique et l'écart (PSI ≥ 0,25) sont tous deux dépassés (ADR-0005).</p>
 
 <h2>5. Mise en service et cloud</h2>
 <table><tr><th>Mesure</th><th class="n">scikit-learn</th><th class="n">ONNX</th></tr><tr><td>Latence médiane d'une prédiction</td><td class="n">11,5 ms</td><td class="n">0,23 ms</td></tr><tr><td>P95</td><td class="n">16,5 ms</td><td class="n">0,57 ms</td></tr></table>
 <ul><li>Image : 1 609 Mo au départ, 411 Mo après optimisation.</li><li>Débit maximal mesuré sur le poste : 162 requêtes par seconde. Le modèle n'utilisait que 12 % d'un cœur : la limite vient du banc d'essai, pas du service.</li><li>Mise à zéro sans trafic ; le premier appel suivant prend 19,8 s.</li><li>Canary : 10,9 % du trafic mesuré pour 10 % demandés, sur 1 000 requêtes.</li></ul>
-<div class="todo"><b>À compléter — déploiement cloud.</b> Cible prévue : Google Cloud Run, arrêté sans trafic et limité à une instance : 0 $ attendu pour notre usage, environ 2,2 $ par jour au pire. Sur notre poste, avec 0,25 CPU et 512 Mio, l'image répond en 87 ms en médiane, sans échec sur 300 requêtes. Restent à ajouter : URL HTTPS, version renvoyée par <code>/metadata</code>, capture de <code>/docs</code>.</div>
+<h3>Déploiement cloud : Google Cloud Run</h3>
+<p>L'image construite par la CI est déployée sans modification, en HTTPS, avec un script versionné. Le service s'arrête sans trafic et ne dépasse jamais une instance : 0 $ attendu pour notre usage, environ 2,2 $ par jour au pire. AWS a été écarté, car son équilibreur de charge est facturé même sans trafic.</p>
+<p>Essai du 19 décembre 2026, sur les 294 profils de test : aucun échec, latence médiane 87 ms, P95 111 ms depuis notre poste. <code>/metadata</code> annonce la v9, avec la même empreinte que le modèle versionné dans Git. Le service a ensuite été supprimé ; il sera redéployé à la même adresse avant la soutenance.</p>
+<figure><img src="api-docs.png" style="width:62%;border:1px solid #ccc" alt="Page /docs de l'API"><figcaption>La page <code>/docs</code> publique permet d'essayer une prédiction depuis un téléphone.</figcaption></figure>
 
 <h2>6. Exploitation</h2>
 <p><b>Un commit</b> lance les tests, construit l'image, la publie et met à jour l'environnement de test. <b>Une dérive</b> peut relancer l'entraînement ; le nouveau modèle n'avance que s'il passe la gate. <b>Une modification manuelle</b> du cluster a été annulée par Argo CD en 5,2 s.</p>

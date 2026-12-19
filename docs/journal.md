@@ -203,3 +203,5 @@ Mode d'emploi (à garder en tête du fichier) :
 - **Suite :** extension d'Aziz, vidéo, déploiement, tags `j1`, `j2` et `final`.
 - **Scripts :** ceux des labs 2 à 9 n'étaient pas exécutables dans Git depuis le commit initial ; `make check-m2` à `check-m8` échouaient. Droits corrigés.
 - **Fournisseur :** Google Cloud Run remplace AWS ; le service s'arrête sans trafic, donc 0 $ attendu pour notre usage.
+- **Cloud testé :** API déployée sur Cloud Run, 294 prédictions sans échec, puis service supprimé.
+- **Correction :** la ROC AUC de la v9 sur le test habituel est 0,817 ; 0,802 venait du lot dérivé du Lab 6.
