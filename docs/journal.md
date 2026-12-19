@@ -202,3 +202,4 @@ Mode d'emploi (à garder en tête du fichier) :
 - **Cloud :** pas encore déployé ; environ 1,47 $ par jour, donc 34 jours au plus avec 50 $.
 - **Suite :** extension d'Aziz, vidéo, déploiement, tags `j1`, `j2` et `final`.
 - **Scripts :** ceux des labs 2 à 9 n'étaient pas exécutables dans Git depuis le commit initial ; `make check-m2` à `check-m8` échouaient. Droits corrigés.
+- **Fournisseur :** Google Cloud Run remplace AWS ; le service s'arrête sans trafic, donc 0 $ attendu pour notre usage.

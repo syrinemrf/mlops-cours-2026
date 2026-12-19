@@ -11,7 +11,7 @@ d'un poste à l'autre, seul l'identifiant du run est commun.
 
 ## Projet en ligne
 
-Pas encore déployé. Cible : AWS (Amazon ECS Express Mode), selon la
+Pas encore déployé. Cible : Google Cloud Run, selon la
 [procédure](docs/deploiement-cloud.md). L'URL sera ajoutée ici.
 
 L'image publiée par la CI est autonome et écoute sur le port 8000 :
