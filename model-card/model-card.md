@@ -39,7 +39,7 @@ relecture du binôme à faire.
 
 | Mesure | Champion v9 | Ne jamais signaler | Toujours signaler |
 |---|---|---|---|
-| ROC AUC | 0,802 | 0,5 | 0,5 |
+| ROC AUC | 0,817 | 0,5 | 0,5 |
 | Départs retrouvés (rappel) | 13 / 47 (28 %) | 0 % | 100 % |
 | Précision | 13 / 15 (87 %) | — | 16 % |
 | Exactitude | 88 % | 84 % | 16 % |
