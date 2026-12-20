@@ -13,8 +13,7 @@ d'un poste à l'autre, seul l'identifiant du run est commun.
 
 - **Adresse** : <https://scoring-api-652468440725.europe-west1.run.app/docs>
 - **Fournisseur** : Google Cloud Run (Belgique), selon la [procédure](docs/deploiement-cloud.md).
-- **État** : déployé et testé le 2026-12-19, puis supprimé pour ne rien facturer. Il sera redéployé à la
-  même adresse avant la soutenance.
+- **État** : en ligne depuis le 2026-12-20. Le premier appel peut être plus lent, le temps du démarrage.
 
 L'image publiée par la CI est autonome et écoute sur le port 8000 :
 `ghcr.io/syrinemrf/mlops-cours-2026/scoring-api:2.1.8` (modèle v9).

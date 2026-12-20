@@ -59,7 +59,7 @@ code{font-size:9pt}
 <ul><li>Image : 1 609 Mo au départ, 411 Mo après optimisation.</li><li>Débit maximal mesuré sur le poste : 162 requêtes par seconde. Le modèle n'utilisait que 12 % d'un cœur : la limite vient du banc d'essai, pas du service.</li><li>Mise à zéro sans trafic ; le premier appel suivant prend 19,8 s.</li><li>Canary : 10,9 % du trafic mesuré pour 10 % demandés, sur 1 000 requêtes.</li></ul>
 <h3>Déploiement cloud : Google Cloud Run</h3>
 <p>L'image construite par la CI est déployée sans modification, en HTTPS, avec un script versionné. Le service s'arrête sans trafic et ne dépasse jamais une instance : 0 $ attendu pour notre usage, environ 2,2 $ par jour au pire. AWS a été écarté, car son équilibreur de charge est facturé même sans trafic.</p>
-<p>Essai du 19 décembre 2026, sur les 294 profils de test : aucun échec, latence médiane 87 ms, P95 111 ms depuis notre poste. <code>/metadata</code> annonce la v9, avec la même empreinte que le modèle versionné dans Git. Le service a ensuite été supprimé ; il sera redéployé à la même adresse avant la soutenance.</p>
+<p>Essai du 19 décembre 2026, sur les 294 profils de test : aucun échec, latence médiane 87 ms, P95 111 ms depuis notre poste. <code>/metadata</code> annonce la v9, avec la même empreinte que le modèle versionné dans Git. Le service est en ligne depuis le 20 décembre.</p>
 <figure><img src="api-docs.png" style="width:62%;border:1px solid #ccc" alt="Page /docs de l'API"><figcaption>La page <code>/docs</code> publique permet d'essayer une prédiction depuis un téléphone.</figcaption></figure>
 
 <h2>6. Exploitation</h2>

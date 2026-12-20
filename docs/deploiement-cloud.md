@@ -1,6 +1,6 @@
 # Déploiement cloud — Google Cloud Run
 
-> **État au 2026-12-19 : déployé, testé, puis supprimé** pour ne rien facturer.
+> **État : en ligne depuis le 2026-12-20** (premier essai le 2026-12-19). À supprimer après les notes.
 > Adresse : <https://scoring-api-652468440725.europe-west1.run.app/docs> (projet `mlops-attrition-2026`). Cloud Run la construit avec le nom du service,
 > le numéro du projet et la région : elle reste donc la même après un nouveau déploiement.
 
