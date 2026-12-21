@@ -1,0 +1,455 @@
+{
+  "source_sha256": "a5c31e38bd7fafc9bc333884eb181b06b41b8e5e488e8f7ccb27199fb3be7659",
+  "author_xgboost": {
+    "roc_auc": 0.7728587743,
+    "average_precision": 0.4794031116,
+    "brier": 0.1185923964,
+    "tn": 352,
+    "fp": 18,
+    "fn": 47,
+    "tp": 24
+  },
+  "models": {
+    "XGBoost": {
+      "best_params_author": {
+        "max_depth": 3,
+        "n_estimators": 400,
+        "learning_rate": 0.1,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8
+      },
+      "best_params_refound": {
+        "colsample_bytree": 0.8,
+        "learning_rate": 0.1,
+        "max_depth": 3,
+        "n_estimators": 400,
+        "subsample": 0.8
+      },
+      "same_params": true,
+      "cv_roc_auc": 0.8146206556043822,
+      "grid_seconds": 89.7,
+      "as_released": {
+        "roc_auc": 0.7728587742672249,
+        "average_precision": 0.4794031115791484,
+        "brier": 0.11859239637851715,
+        "tn": 352,
+        "fp": 18,
+        "fn": 47,
+        "tp": 24,
+        "roc_auc_ic95": [
+          0.7115498322723521,
+          0.8311580587251386
+        ]
+      },
+      "corrected": {
+        "roc_auc": 0.7770079939094023,
+        "average_precision": 0.506340187639182,
+        "brier": 0.11270949244499207,
+        "tn": 353,
+        "fp": 17,
+        "fn": 46,
+        "tp": 25,
+        "roc_auc_ic95": [
+          0.7148812362631501,
+          0.8387178528085715
+        ]
+      }
+    },
+    "RandomForest": {
+      "best_params_author": {
+        "n_estimators": 500,
+        "max_depth": 10,
+        "min_samples_split": 2
+      },
+      "best_params_refound": {
+        "max_depth": 10,
+        "min_samples_split": 2,
+        "n_estimators": 500
+      },
+      "same_params": true,
+      "cv_roc_auc": 0.7939132094930629,
+      "grid_seconds": 91.7,
+      "as_released": {
+        "roc_auc": 0.7522649409973353,
+        "average_precision": 0.41229820947796486,
+        "brier": 0.1289138933263943,
+        "tn": 352,
+        "fp": 18,
+        "fn": 53,
+        "tp": 18,
+        "roc_auc_ic95": [
+          0.6886091113392672,
+          0.8130062728820365
+        ]
+      },
+      "corrected": {
+        "roc_auc": 0.7328130947849257,
+        "average_precision": 0.38445635825729557,
+        "brier": 0.1313495893237837,
+        "tn": 345,
+        "fp": 25,
+        "fn": 50,
+        "tp": 21,
+        "roc_auc_ic95": [
+          0.6699631857652604,
+          0.7931953155559949
+        ]
+      }
+    },
+    "LightGBM": {
+      "best_params_author": {
+        "n_estimators": 400,
+        "num_leaves": 63,
+        "learning_rate": 0.1,
+        "subsample": 0.8
+      },
+      "best_params_refound": {
+        "learning_rate": 0.1,
+        "n_estimators": 400,
+        "num_leaves": 63,
+        "subsample": 0.8
+      },
+      "same_params": true,
+      "cv_roc_auc": 0.8078411244491441,
+      "grid_seconds": 27.4,
+      "as_released": {
+        "roc_auc": 0.7406166730110392,
+        "average_precision": 0.426618063564172,
+        "brier": 0.13828608124969638,
+        "tn": 354,
+        "fp": 16,
+        "fn": 49,
+        "tp": 22,
+        "roc_auc_ic95": [
+          0.6775789872262744,
+          0.8028703020376488
+        ]
+      },
+      "corrected": {
+        "roc_auc": 0.7385230300723259,
+        "average_precision": 0.4399945876859205,
+        "brier": 0.132817928162475,
+        "tn": 356,
+        "fp": 14,
+        "fn": 50,
+        "tp": 21,
+        "roc_auc_ic95": [
+          0.6744251580530288,
+          0.8007861775186067
+        ]
+      }
+    },
+    "LogisticRegression": {
+      "best_params_author": {
+        "C": 0.01,
+        "penalty": "l2"
+      },
+      "best_params_refound": {
+        "C": 0.01,
+        "penalty": "l2"
+      },
+      "same_params": true,
+      "cv_roc_auc": 0.8289230662507826,
+      "grid_seconds": 1.8,
+      "as_released": {
+        "roc_auc": 0.8032356299961934,
+        "average_precision": 0.5731828310014224,
+        "brier": 0.17327202963061283,
+        "tn": 281,
+        "fp": 89,
+        "fn": 18,
+        "tp": 53,
+        "roc_auc_ic95": [
+          0.7423807927143437,
+          0.8631593483504177
+        ]
+      },
+      "corrected": {
+        "roc_auc": 0.8025885039969547,
+        "average_precision": 0.5544426307472821,
+        "brier": 0.170203971330345,
+        "tn": 279,
+        "fp": 91,
+        "fn": 22,
+        "tp": 49,
+        "roc_auc_ic95": [
+          0.7436435284966326,
+          0.8604329859083024
+        ]
+      }
+    }
+  },
+  "exact_match_with_author": true,
+  "fairness": {
+    "Gender": {
+      "effectifs_jointure_defectueuse": {
+        "Male": 262,
+        "Female": 179
+      },
+      "effectifs_reels": {
+        "Male": 272,
+        "Female": 169
+      },
+      "rappel_jointure_defectueuse": {
+        "Female": {
+          "departs": 26,
+          "rappel": 0.34615384615384615,
+          "ic95": [
+            0.19412230322940516,
+            0.5377942881118919
+          ]
+        },
+        "Male": {
+          "departs": 45,
+          "rappel": 0.3333333333333333,
+          "ic95": [
+            0.21358874934330024,
+            0.47929511690099574
+          ]
+        }
+      },
+      "rappel_jointure_corrigee_seule": {
+        "Female": {
+          "departs": 26,
+          "rappel": 0.4230769230769231,
+          "ic95": [
+            0.2554444331365656,
+            0.6105138625340829
+          ]
+        },
+        "Male": {
+          "departs": 45,
+          "rappel": 0.28888888888888886,
+          "ic95": [
+            0.17730082482849263,
+            0.4336854057476157
+          ]
+        }
+      },
+      "rappel_corrige": {
+        "Female": {
+          "departs": 26,
+          "rappel": 0.38461538461538464,
+          "ic95": [
+            0.22428594435712795,
+            0.574651499148845
+          ]
+        },
+        "Male": {
+          "departs": 45,
+          "rappel": 0.3333333333333333,
+          "ic95": [
+            0.21358874934330024,
+            0.47929511690099574
+          ]
+        }
+      }
+    },
+    "Age": {
+      "effectifs_jointure_defectueuse": {
+        "31-40": 183,
+        "<=30": 116,
+        "41-50": 89,
+        ">50": 53
+      },
+      "effectifs_reels": {
+        "31-40": 190,
+        "<=30": 111,
+        "41-50": 95,
+        ">50": 45
+      },
+      "rappel_jointure_defectueuse": {
+        "31-40": {
+          "departs": 41,
+          "rappel": 0.36585365853658536,
+          "ic95": [
+            0.2358983101968945,
+            0.51879298912088
+          ]
+        },
+        "41-50": {
+          "departs": 8,
+          "rappel": 0.25,
+          "ic95": [
+            0.071479212752109,
+            0.5907245696898311
+          ]
+        },
+        "<=30": {
+          "departs": 15,
+          "rappel": 0.2,
+          "ic95": [
+            0.07047549346981555,
+            0.45185448715169363
+          ]
+        },
+        ">50": {
+          "departs": 7,
+          "rappel": 0.5714285714285714,
+          "ic95": [
+            0.2504583645276572,
+            0.8417801447485302
+          ]
+        }
+      },
+      "rappel_jointure_corrigee_seule": {
+        "31-40": {
+          "departs": 23,
+          "rappel": 0.2608695652173913,
+          "ic95": [
+            0.1254861604498634,
+            0.4647000483742537
+          ]
+        },
+        "41-50": {
+          "departs": 12,
+          "rappel": 0.3333333333333333,
+          "ic95": [
+            0.1381200910912131,
+            0.6093779111272004
+          ]
+        },
+        "<=30": {
+          "departs": 28,
+          "rappel": 0.5,
+          "ic95": [
+            0.32633127457293465,
+            0.6736687254270654
+          ]
+        },
+        ">50": {
+          "departs": 8,
+          "rappel": 0.0,
+          "ic95": [
+            0.0,
+            0.32440756488388034
+          ]
+        }
+      },
+      "rappel_corrige": {
+        "31-40": {
+          "departs": 23,
+          "rappel": 0.30434782608695654,
+          "ic95": [
+            0.1560402445321402,
+            0.5086575626875921
+          ]
+        },
+        "41-50": {
+          "departs": 12,
+          "rappel": 0.25,
+          "ic95": [
+            0.08894166839405476,
+            0.5323053349335658
+          ]
+        },
+        "<=30": {
+          "departs": 28,
+          "rappel": 0.5357142857142857,
+          "ic95": [
+            0.358126892344679,
+            0.7046843001720462
+          ]
+        },
+        ">50": {
+          "departs": 8,
+          "rappel": 0.0,
+          "ic95": [
+            0.0,
+            0.32440756488388034
+          ]
+        }
+      }
+    },
+    "MaritalStatus": {
+      "effectifs_jointure_defectueuse": {
+        "Married": 192,
+        "Single": 145,
+        "Divorced": 104
+      },
+      "effectifs_reels": {
+        "Married": 196,
+        "Single": 146,
+        "Divorced": 99
+      },
+      "rappel_jointure_defectueuse": {
+        "Divorced": {
+          "departs": 19,
+          "rappel": 0.3684210526315789,
+          "ic95": [
+            0.19149512745135072,
+            0.5896046683519693
+          ]
+        },
+        "Married": {
+          "departs": 30,
+          "rappel": 0.4,
+          "ic95": [
+            0.24590628116801855,
+            0.5767963974667754
+          ]
+        },
+        "Single": {
+          "departs": 22,
+          "rappel": 0.22727272727272727,
+          "ic95": [
+            0.10123039985248514,
+            0.43439953175221724
+          ]
+        }
+      },
+      "rappel_jointure_corrigee_seule": {
+        "Divorced": {
+          "departs": 8,
+          "rappel": 0.125,
+          "ic95": [
+            0.022417491450056642,
+            0.47088818221285356
+          ]
+        },
+        "Married": {
+          "departs": 27,
+          "rappel": 0.3333333333333333,
+          "ic95": [
+            0.18643261498715644,
+            0.5217523949267993
+          ]
+        },
+        "Single": {
+          "departs": 36,
+          "rappel": 0.3888888888888889,
+          "ic95": [
+            0.24784873065371002,
+            0.5513554090339486
+          ]
+        }
+      },
+      "rappel_corrige": {
+        "Divorced": {
+          "departs": 8,
+          "rappel": 0.125,
+          "ic95": [
+            0.022417491450056642,
+            0.47088818221285356
+          ]
+        },
+        "Married": {
+          "departs": 27,
+          "rappel": 0.2222222222222222,
+          "ic95": [
+            0.10607239452360037,
+            0.4075692886663258
+          ]
+        },
+        "Single": {
+          "departs": 36,
+          "rappel": 0.5,
+          "ic95": [
+            0.34474325409626827,
+            0.6552567459037317
+          ]
+        }
+      }
+    }
+  }
+}
