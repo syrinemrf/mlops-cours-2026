@@ -183,3 +183,12 @@ Mode d'emploi (à garder en tête du fichier) :
 - **Blocage :** mémoire du poste insuffisante, API Kubernetes redémarrée en boucle ; Kubeflow Pipelines et Argo CD mis en pause.
 - **Vérifié :** check-m7 14/15 ; l'échec vient du script (image Grafana sans commande `test`).
 - **Suite :** relecture d'Aziz, webhook Slack, déploiement de l'image 2.2.0 après la fusion.
+
+## S18 — 2026-12-19 — Lab 8 : gouvernance
+
+- **Pilote :** Syrine avec assistance IA ; branche `lab/m8-governance`, empilée sur le Lab 7.
+- **Équité (v9) :** écarts surtout selon la situation familiale et l'âge ; aucune atténuation retenue.
+- **Proxies :** `StockOptionLevel` et `TotalWorkingYears` révèlent la situation familiale et l'âge.
+- **Sécurité :** 60 → 13 vulnérabilités HIGH/CRITICAL avec l'image durcie ; droits minimaux ; secret géré par ESO.
+- **Vérifié :** check-m8 28/29 ; le dernier contrôle attend la fusion.
+- **Suite :** relecture d'Aziz ; appliquer `k8s/rbac-scoring.yaml` avant la fusion.
