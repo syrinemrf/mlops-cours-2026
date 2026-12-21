@@ -1,0 +1,7 @@
+# Métriques du routeur A/B (après l'installation du monitoring, Lab 7)
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata: {name: ab-router, namespace: ab-test, labels: {release: kube-prom-stack}}
+spec:
+  selector: {matchLabels: {app: ab-router}}
+  podMetricsEndpoints: [{port: http, path: /metrics, interval: 15s}]

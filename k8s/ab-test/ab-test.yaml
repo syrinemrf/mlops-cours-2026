@@ -1,0 +1,100 @@
+# Test A/B : deux modèles servis en même temps et un routeur, dans leur propre namespace.
+# La production (namespace scoring, gérée par Argo CD) n'est pas touchée.
+#   kubectl create namespace ab-test
+#   kubectl -n ab-test create secret generic ab-router --from-literal=token="$AB_TOKEN"
+#   kubectl apply -f k8s/ab-test/ab-test.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: scoring-a, namespace: ab-test, labels: {app: scoring-a}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: scoring-a}}
+  template:
+    metadata: {labels: {app: scoring-a}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: model
+          image: ghcr.io/syrinemrf/mlops-cours-2026/scoring-api:2.1.8     # v9
+          ports: [{containerPort: 8000, name: http}]
+          env: [{name: LOG_PREDICTIONS, value: "false"}]
+          readinessProbe: {httpGet: {path: /health, port: 8000}}
+          resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {cpu: 500m, memory: 384Mi}}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: scoring-b, namespace: ab-test, labels: {app: scoring-b}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: scoring-b}}
+  template:
+    metadata: {labels: {app: scoring-b}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: model
+          image: localhost:5001/scoring-api:2.0.0     # v7
+          ports: [{containerPort: 8000, name: http}]
+          readinessProbe: {httpGet: {path: /health, port: 8000}}
+          resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {cpu: 500m, memory: 384Mi}}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: scoring-a, namespace: ab-test}
+spec: {selector: {app: scoring-a}, ports: [{port: 8000}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: scoring-b, namespace: ab-test}
+spec: {selector: {app: scoring-b}, ports: [{port: 8000}]}
+---
+# Le journal de l'expérience survit au redémarrage du pod
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: ab-router, namespace: ab-test}
+spec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: 100Mi}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ab-router, namespace: ab-test, labels: {app: ab-router}}
+spec:
+  replicas: 1                     # SQLite : un seul écrivain
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: ab-router}}
+  template:
+    metadata: {labels: {app: ab-router}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {fsGroup: 10001}
+      containers:
+        - name: router
+          image: localhost:5001/ab-router:1.0.1
+          ports: [{containerPort: 8090, name: http}]
+          env:
+            - name: AB_TOKEN
+              valueFrom: {secretKeyRef: {name: ab-router, key: token}}
+          readinessProbe: {httpGet: {path: /health, port: 8090}}
+          resources: {requests: {cpu: 50m, memory: 96Mi}, limits: {cpu: 500m, memory: 256Mi}}
+          volumeMounts: [{name: data, mountPath: /data}]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
+      volumes: [{name: data, persistentVolumeClaim: {claimName: ab-router}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ab-router, namespace: ab-test}
+spec: {selector: {app: ab-router}, ports: [{port: 8090}]}
