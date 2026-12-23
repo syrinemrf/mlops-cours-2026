@@ -1,19 +1,200 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Soutenance — Prédire les départs de salariés</title>
 <style>
-@page{size:338mm 190mm;margin:0}*{box-sizing:border-box}body{margin:0;font:20pt/1.4 "Segoe UI",Arial,sans-serif;color:#191919}
-section{width:338mm;height:190mm;padding:15mm 20mm;break-after:page;display:flex;flex-direction:column;overflow:hidden}section:last-child{break-after:auto}
-h1{font-size:40pt;line-height:1.12;margin:0 0 6mm}h2{font-size:30pt;line-height:1.2;margin:0 0 8mm;color:#174f94}p{margin:0 0 5mm}li{margin-bottom:3mm}
-table{border-collapse:collapse;width:100%}th,td{border-bottom:.3mm solid #ccc;padding:2.4mm 2mm;text-align:left}th{color:#555}.n{text-align:right;font-variant-numeric:tabular-nums}
-.f{display:grid;grid-template-columns:repeat(4,1fr);gap:9mm 12mm}.f div{border:.6mm solid #174f94;border-radius:3mm;padding:4mm;font-size:16pt;position:relative}.f b{display:block;font-size:20pt}.f div:not(:nth-child(4n)):after{content:"→";position:absolute;right:-9.5mm;top:28%;font-size:24pt;color:#174f94}
-img{max-width:100%;max-height:112mm;align-self:center}.c{justify-content:center}.s{font-size:15pt;color:#555}.todo{background:#fff3cd;border:.5mm dashed #b88600;padding:6mm}
+@page{size:338mm 190mm;margin:0}*{box-sizing:border-box}
+body{margin:0;font:19pt/1.38 "Segoe UI",Arial,sans-serif;color:#191919;background:#fff}
+section{width:338mm;height:190mm;padding:13mm 20mm 11mm;break-after:page;display:flex;flex-direction:column;overflow:hidden;position:relative}
+section:last-child{break-after:auto}
+section:not(.cover):after{content:attr(data-n);position:absolute;right:12mm;bottom:7mm;font-size:11pt;color:#8a8a8a}
+.k{font-size:12pt;letter-spacing:.08em;text-transform:uppercase;color:#174f94;font-weight:600;margin:0 0 2mm}
+h1{font-size:40pt;line-height:1.1;margin:0 0 7mm}h2{font-size:27pt;line-height:1.18;margin:0 0 7mm}
+p{margin:0 0 4mm}ul{margin:0;padding-left:7mm}li{margin-bottom:2.6mm}
+table{border-collapse:collapse;width:100%;font-size:17pt}th,td{border-bottom:.3mm solid #d4d4d4;padding:2.2mm 2.5mm;text-align:left}
+th{color:#555;font-weight:600}.n{text-align:right;font-variant-numeric:tabular-nums}tr.hl td{background:#eef4fb;font-weight:600}
+.s{font-size:14pt;color:#555}.src{font-size:11.5pt;color:#777;margin-top:auto}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12mm;flex:1;min-height:0}.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm}
+.box{border:.5mm solid #c9d6e6;border-radius:3mm;padding:5mm 6mm;font-size:16.5pt}.box b{display:block;font-size:18pt;margin-bottom:1.5mm;color:#174f94}
+.big{font-size:44pt;font-weight:700;color:#174f94;line-height:1;font-variant-numeric:tabular-nums}.cap{font-size:14pt;color:#444;margin-top:1.5mm}
+.f{display:grid;grid-template-columns:repeat(4,1fr);gap:8mm 12mm}.f div{border:.6mm solid #174f94;border-radius:3mm;padding:3.5mm 4mm;font-size:15pt;position:relative}
+.f b{display:block;font-size:18.5pt}.f div:not(:nth-child(4n)):after{content:"→";position:absolute;right:-9.5mm;top:26%;font-size:22pt;color:#174f94}
+img{max-width:100%;object-fit:contain}.shot{border:.3mm solid #ddd;border-radius:2mm;max-height:118mm;align-self:center}
+.cover{justify-content:center;background:#f3f7fc}.cover .meta{font-size:20pt;color:#333}
+.steps{counter-reset:s;list-style:none;padding:0}.steps li{counter-increment:s;padding-left:12mm;position:relative}
+.steps li:before{content:counter(s);position:absolute;left:0;top:.3mm;width:8mm;height:8mm;border-radius:50%;background:#174f94;color:#fff;font-size:13pt;text-align:center;line-height:8mm}
+code{font:15pt Consolas,monospace;background:#f2f2f2;padding:.3mm 1.5mm;border-radius:1mm}
+.inc td{font-size:14pt;vertical-align:top;padding:1.8mm 2mm}.inc td:first-child{font-weight:600;width:42mm}
+.qr{width:52mm;height:52mm}.q{display:flex;gap:7mm;align-items:center;font-size:16pt}
 </style></head><body>
-<section class="c"><h1>Prédire les départs de salariés, du notebook à la production</h1><p>Syrine Maaref · Mohamed Aziz Kouch</p><p class="s">BROUILLON · données fictives, usage pédagogique</p></section>
-<section><h2>Anticiper les départs, sans décider à la place d'un humain</h2><ul><li>1 470 profils fictifs, 16 % de départs</li><li>27 variables ; âge, genre et situation familiale exclus du modèle</li><li>Un départ manqué et une fausse alerte coûtent chacun 1 (provisoire)</li><li>Modèle en production : coût 36, contre 47 si l'on ne signale personne</li></ul></section>
-<section><h2>Chaque étape laisse une trace et peut bloquer la suivante</h2><div class="f"><div><b>Données</b>DVC, contrat</div><div><b>Pipeline</b>Kubeflow</div><div><b>Registre</b>MLflow</div><div><b>Image</b>GitHub Actions</div><div><b>Déploiement</b>Argo CD lit Git</div><div><b>Service</b>KServe, canary</div><div><b>Surveillance</b>Grafana, alertes</div><div><b>Retour</b>la dérive relance tout</div></div><p style="margin-top:9mm">De la dérive détectée au modèle promu : <b>17 min 59 s</b>.</p></section>
-<section><h2>La dérive est détectée et l'alerte arrive en 12 minutes</h2><img src="tableau-derive.png" alt="Tableau de bord après la dérive"><p class="s" style="margin-top:4mm">2 variables déformées, 2 détectées sur 27, aucune erreur de service.</p></section>
-<section><h2>Extension de Syrine : aucun gain démontré pour le modèle promu</h2><table><tr><th></th><th class="n">v9 (promue)</th><th class="n">v7</th><th class="n">Écart v7 − v9, IC 95 %</th></tr><tr><td>Test A/B, coût moyen (147 profils chacun)</td><td class="n">0,116</td><td class="n">0,122</td><td class="n">+0,007 [−0,068 ; +0,082]</td></tr><tr><td>Mêmes 294 profils, coût total</td><td class="n">36</td><td class="n">35</td><td class="n">−0,003 par profil [−0,027 ; +0,020]</td></tr><tr><td>Mêmes 294 profils, départs repérés sur 47</td><td class="n">13</td><td class="n">20</td><td></td></tr></table><p style="margin-top:7mm">Il faudrait 1 836 profils par modèle pour conclure par A/B. La promotion reposait sur des données dérivées : il faut aussi tester sur la population habituelle.</p></section>
-<section><h2>Extension d'Aziz</h2><div class="todo">À compléter par Aziz.</div></section>
-<section><h2>Exclure l'âge du modèle ne suffit pas</h2><table><tr><th>Groupe</th><th class="n">Profils</th><th class="n">Signalés</th><th class="n">Départs repérés</th></tr><tr><td>Moins de 30 ans</td><td class="n">68</td><td class="n">10 %</td><td class="n">35 %</td></tr><tr><td>45 ans et plus</td><td class="n">53</td><td class="n">2 %</td><td class="n">11 %</td></tr><tr><td>Célibataires</td><td class="n">97</td><td class="n">11 %</td><td class="n">36 %</td></tr><tr><td>Mariés</td><td class="n">133</td><td class="n">3 %</td><td class="n">22 %</td></tr></table><p style="margin-top:7mm">L'ancienneté et les stock-options révèlent l'âge et la situation familiale. Les groupes sont petits : ces écarts restent à confirmer.</p></section>
-<section><h2>Recherche : annoncer un nombre de départs avec sa marge d'erreur</h2><ul><li>Reproduction de Jia (2026) : chiffres retrouvés à neuf décimales, deux erreurs trouvées</li><li>Apport : départs attendus par métier, avec un intervalle à 90 %</li><li>Dans les simulations, calibrer XGBoost rapproche ces intervalles de leur promesse (analyse exploratoire)</li><li>Nos six hypothèses de départ n'ont pas été confirmées</li></ul></section>
-<section><h2>Ce que nous ferions ensuite</h2><ul><li>Fixer le coût des erreurs avec un service RH</li><li>Vérifier chaque nouveau modèle sur la population habituelle</li><li>Ajouter une validation humaine avant la production</li><li>Partager un seul registre de modèles</li></ul></section>
+
+<section class="cover">
+<p class="k">Mini-projet MLOps · groupe G2</p>
+<h1>Prédire les départs de salariés,<br>du notebook à la production</h1>
+<p class="meta">Syrine Maaref · Mohamed Aziz Kouch</p>
+<p class="s">Jeu IBM HR Attrition (données fictives, usage pédagogique) · github.com/syrinemrf/mlops-cours-2026</p>
+</section>
+
+<section data-n="2">
+<p class="k">Le problème</p>
+<h2>Repérer les salariés susceptibles de partir, pour qu'un humain décide</h2>
+<div class="cols">
+<ul><li>1&nbsp;470 profils fictifs, 16 % de départs</li><li>27 variables ; âge, genre et situation familiale <b>exclus</b> du modèle, gardés pour l'audit d'équité</li><li>Le modèle signale ; il ne décide jamais</li></ul>
+<div><table><tr><th>Coût d'une erreur</th><th class="n">Coût</th></tr><tr><td>Départ manqué (faux négatif)</td><td class="n">1</td></tr><tr><td>Fausse alerte (faux positif)</td><td class="n">1</td></tr></table>
+<p class="s" style="margin-top:4mm">Coûts égaux, provisoires faute de service RH (ADR-0003). Ne signaler personne coûte 47 sur le jeu de test.</p></div>
+</div>
+</section>
+
+<section data-n="3">
+<p class="k">Architecture</p>
+<h2>Chaque étape laisse une trace et peut bloquer la suivante</h2>
+<div class="f"><div><b>Données</b>DVC, contrat Great Expectations</div><div><b>Pipeline</b>Kubeflow, gates de validation</div><div><b>Registre</b>MLflow, alias champion</div><div><b>Image</b>GitHub Actions, ONNX, GHCR</div><div><b>Déploiement</b>Argo CD lit Git</div><div><b>Service</b>KServe, canary 10 %</div><div><b>Surveillance</b>Prometheus, Grafana, Loki</div><div><b>Retour</b>la dérive relance le pipeline</div></div>
+<div class="cols3" style="margin-top:9mm">
+<div><div class="big">17 min 59 s</div><div class="cap">de la dérive détectée au modèle promu</div></div>
+<div><div class="big">5,2 s</div><div class="cap">pour qu'Argo CD annule une modification manuelle du cluster</div></div>
+<div><div class="big">0 accès</div><div class="cap">de GitHub au cluster : un retour arrière est un commit</div></div>
+</div>
+</section>
+
+<section data-n="4">
+<p class="k">Démo du socle · 5 min</p>
+<h2>Une modification traverse toute la chaîne, jusqu'au monitoring</h2>
+<ol class="steps">
+<li>Une dérive est injectée dans les données : le job de dérive la détecte et l'alerte arrive</li>
+<li>Le webhook relance le pipeline Kubeflow : validation, entraînement, gate</li>
+<li>Le nouveau modèle passe <code>@challenger</code>, puis <code>@champion</code> s'il bat l'actuel</li>
+<li>La CI construit et teste l'image, puis commite le nouveau tag dans l'overlay de staging</li>
+<li>Argo CD déploie ; KServe envoie 10 % du trafic à la nouvelle version, puis 100 %</li>
+<li>Grafana montre la nouvelle version et les métriques de dérive par variable</li>
+</ol>
+<p class="src">Plan B si le cluster tombe : vidéo de démonstration de 3 minutes (lien dans le README).</p>
+</section>
+
+<section data-n="5">
+<p class="k">Modèle et validation</p>
+<h2>Le modèle en production est prudent : peu de fausses alertes</h2>
+<table><tr><th>294 profils de test</th><th class="n">v9 (production)</th><th class="n">v7 (précédente)</th><th class="n">Ne rien signaler</th></tr>
+<tr class="hl"><td>ROC AUC</td><td class="n">0,817</td><td class="n">0,837</td><td class="n">0,5</td></tr>
+<tr><td>Départs repérés sur 47</td><td class="n">13</td><td class="n">20</td><td class="n">0</td></tr>
+<tr><td>Fausses alertes</td><td class="n">2</td><td class="n">8</td><td class="n">0</td></tr>
+<tr class="hl"><td>Coût métier</td><td class="n">36</td><td class="n">35</td><td class="n">47</td></tr></table>
+<p style="margin-top:6mm">Gate de promotion : ROC AUC ≥ 0,70 et coût ≤ celui du champion. La v9 a été promue sur un lot dérivé (36 contre 52) ; sur le test habituel, la v7 est déjà meilleure à coûts égaux, et le reste dès qu'un départ manqué coûte plus de 6/7 d'une fausse alerte.</p>
+<p class="src">Source : reports/metrics-served.json, recalculé sur le modèle ONNX servi (packaging/app/evaluate_onnx.py).</p>
+</section>
+
+<section data-n="6">
+<p class="k">Mise en service</p>
+<h2>Un service léger, autonome et déployé en HTTPS</h2>
+<div class="cols3">
+<div class="box"><b>ONNX</b>0,23 ms par prédiction contre 11,5 ms avec scikit-learn (×50)</div>
+<div class="box"><b>Image</b>1&nbsp;609 Mo → 411 Mo ; version durcie sans shell : 60 → 13 vulnérabilités élevées</div>
+<div class="box"><b>Canary</b>10,9 % du trafic mesuré pour 10 % demandés, sur 1&nbsp;000 requêtes</div>
+</div>
+<div class="cols" style="margin-top:8mm">
+<div><p><b>Google Cloud Run</b>, image de la CI sans modification. Zéro instance sans trafic, une au plus : 0 $ attendu.</p><p class="s">Essai du 19 décembre : 294 prédictions, aucun échec, P50 87 ms, P95 111 ms, même empreinte ONNX que dans Git.</p></div>
+<div class="q"><img class="qr" src="../qr-projet.png" alt="QR du projet en ligne"><span>Essayer l'API<br><span class="s">scoring-api-652468440725.europe-west1.run.app/docs</span></span></div>
+</div>
+</section>
+
+<section data-n="7">
+<p class="k">Monitoring</p>
+<h2>La dérive est détectée et l'alerte arrive en 12 minutes</h2>
+<img class="shot" src="tableau-derive.png" alt="Tableau de bord Grafana après la dérive">
+<p class="s" style="margin-top:3mm">2 variables déformées, 2 détectées sur 27, aucune erreur de service. Six alertes (latence, budget d'erreur, dérive, taux de départs prédits, aucun pod, job de dérive arrêté), chacune avec sa procédure.</p>
+</section>
+
+<section data-n="8">
+<p class="k">Gouvernance</p>
+<h2>Exclure l'âge du modèle ne suffit pas</h2>
+<div class="cols">
+<table><tr><th>Groupe</th><th class="n">Profils</th><th class="n">Signalés</th><th class="n">Départs repérés</th></tr>
+<tr><td>Moins de 30 ans</td><td class="n">68</td><td class="n">10 %</td><td class="n">35 %</td></tr><tr><td>45 ans et plus</td><td class="n">53</td><td class="n">2 %</td><td class="n">11 %</td></tr>
+<tr><td>Célibataires</td><td class="n">97</td><td class="n">11 %</td><td class="n">36 %</td></tr><tr><td>Mariés</td><td class="n">133</td><td class="n">3 %</td><td class="n">22 %</td></tr><tr><td>Divorcés</td><td class="n">64</td><td class="n">0 %</td><td class="n">0 %</td></tr></table>
+<ul style="font-size:16.5pt"><li>Stock-options et ancienneté, parmi les variables les plus influentes (SHAP), révèlent l'âge et la situation familiale</li><li>Seuils par groupe : 14 à 17 % plus chers, et ils utiliseraient l'attribut sensible : non retenus</li><li>Model card, rapport AI Act (usage RH probablement à haut risque)</li><li>RBAC minimal, secrets via External Secrets, jamais dans Git</li></ul>
+</div>
+<p class="src">Groupes petits : écarts à confirmer. Fairlearn, reports/fairness_baseline.json.</p>
+</section>
+
+<section data-n="9">
+<p class="k">Extension de Syrine · ab-test ★★★</p>
+<h2>Le modèle promu automatiquement est-il vraiment meilleur ?</h2>
+<div class="cols">
+<ul><li>Routeur : chaque salarié est affecté à v9 (A) ou v7 (B) par hachage salé, toujours au même modèle</li><li>Journal des expositions ; la vérité terrain arrive plus tard</li><li>Règle fixée <b>avant</b> le test : coût par profil, α 5 %, puissance 80 %, effet minimal 0,03, au moins 14 jours</li><li>Contrôle de répartition (SRM) : un test déséquilibré est déclaré invalide</li></ul>
+<div class="box"><b>Pourquoi pas un canary ?</b>Le canary vérifie que le service répond. Il ne dit rien de la qualité, qui n'est connue qu'après coup. ADR-0007 compare A/B, canary et bandit.</div>
+</div>
+</section>
+
+<section data-n="10">
+<p class="k">Extension de Syrine · résultat</p>
+<h2>Aucune différence détectable entre les deux modèles</h2>
+<div class="cols">
+<div><table><tr><th></th><th class="n">v9</th><th class="n">v7</th></tr><tr><td>Coût moyen A/B (147 profils chacun)</td><td class="n">0,116</td><td class="n">0,122</td></tr><tr><td>Mêmes 294 profils, coût total</td><td class="n">36</td><td class="n">35</td></tr><tr><td>Départs repérés sur 47</td><td class="n">13</td><td class="n">20</td></tr></table>
+<p style="margin-top:5mm;font-size:17pt">Écart A/B +0,007, IC 95 % [−0,068 ; +0,082]. Il faudrait <b>1&nbsp;836 profils par modèle</b>. La comparaison appariée, plus précise, écarte un écart utile.</p></div>
+<img class="shot" src="../../reports/ab/dashboard.png" alt="Tableau de bord A/B" style="max-height:105mm">
+</div>
+<p class="src">Tests : affectation stable, taille d'échantillon, SRM, verdicts, durée minimale, faux positifs et puissance simulés (tests/test_ab_test.py).</p>
+</section>
+
+<section data-n="11">
+<p class="k">Extension d'Aziz · hpo ★★</p>
+<h2>Une recherche automatique fait-elle mieux que le réglage par défaut ?</h2>
+<div class="cols">
+<ul><li>Optuna (TPE, graine fixe) choisit la famille de modèle et ses hyperparamètres</li><li>Objectif : ROC AUC en validation croisée 5 plis, <b>sur l'entraînement seul</b></li><li>Un pruner abandonne tôt les essais médiocres</li><li>Espace de recherche et budget versionnés dans <code>params.yaml</code></li><li>Étape <code>tune_hyperparams</code> du pipeline Kubeflow, désactivée par défaut</li></ul>
+<div class="box"><b>Traçabilité</b>Chaque essai est un run MLflow enfant (expérience scoring-optuna), avec son coût métier. Le meilleur modèle devient <code>@challenger</code> et ne passe <code>@champion</code> que par la gate existante. ADR-0008 compare la grille du Lab 1, Optuna et Katib.</div>
+</div>
+</section>
+
+<section data-n="12">
+<p class="k">Extension d'Aziz · résultat</p>
+<h2>Pas de gain démontré : le réglage par défaut était déjà bon</h2>
+<table><tr><th>30 essais</th><th>Meilleur essai</th><th class="n">AUC CV</th><th class="n">AUC test</th><th class="n">Défaut</th><th class="n">Écart, IC 95 %</th></tr>
+<tr><td>Local, 1 worker</td><td>régression logistique, C = 1,88</td><td class="n">0,854</td><td class="n">0,835</td><td class="n">0,837</td><td class="n">−0,002 [−0,005 ; +0,001]</td></tr>
+<tr><td>Kubeflow, 2 workers</td><td>régression logistique, C = 0,276</td><td class="n">0,856</td><td class="n">0,838</td><td class="n">0,837</td><td class="n">+0,001 [−0,004 ; +0,007]</td></tr></table>
+<ul style="margin-top:6mm"><li>Les deux intervalles contiennent zéro ; forêt aléatoire et gradient boosting font moins bien sur 1&nbsp;176 lignes</li><li>L'apport est la méthode : reproductible, sans fuite vers le test, tracée essai par essai</li><li>Limite : avec plusieurs workers, l'ordre des essais change</li></ul>
+<p class="src">« Défaut » : modèle de params.yaml, comparé par bootstrap apparié (2&nbsp;000 tirages). Tests : tests/test_optuna_search.py.</p>
+</section>
+
+<section data-n="13">
+<p class="k">Recherche</p>
+<h2>Reproduire Jia (2026), puis annoncer des départs avec leur marge d'erreur</h2>
+<div class="cols">
+<ul><li>Valeurs publiées retrouvées à neuf décimales, mais avec un autre modèle que celui annoncé</li><li>L'audit d'équité de l'article porte sur les mauvaises personnes</li><li>Apport : nombre de départs attendus <b>par métier</b>, avec un intervalle à 90 %</li></ul>
+<ul><li>Calibrer XGBoost rapproche la couverture de 90 % dans les simulations (analyse exploratoire)</li><li>Nos six hypothèses fixées d'avance n'ont pas été confirmées, et nous le publions</li><li>Code, tests et rapport : research/jia2026, PR #13</li></ul>
+</div>
+</section>
+
+<section data-n="14">
+<p class="k">Compromis et suite</p>
+<h2>Ce que nous ferions avant un usage réel</h2>
+<div class="cols">
+<div><p><b>Compromis assumés</b></p><ul style="font-size:17pt"><li>Coûts 1:1 faute de métier à interroger</li><li>Gate évaluée sur données dérivées seulement</li><li>Tout le système ne tient pas en même temps dans 14 Go de RAM</li><li>Deux registres MLflow : seul l'identifiant du run fait foi</li></ul></div>
+<div><p><b>Suite</b></p><ul style="font-size:17pt"><li>Fixer le coût des erreurs avec un service RH</li><li>Vérifier chaque candidat aussi sur la population habituelle</li><li>Revue humaine des scores avant toute action</li><li>Un seul registre de modèles partagé</li></ul></div>
+</div>
+<div class="q" style="margin-top:auto"><img class="qr" src="../qr-repo.png" alt="QR du dépôt" style="width:40mm;height:40mm"><span>Dépôt, rapport, ADR et journal<br><span class="s">github.com/syrinemrf/mlops-cours-2026</span></span></div>
+</section>
+
+<section data-n="15">
+<p class="k">Annexe · défi en direct</p>
+<h2>Notre démarche : hypothèse, signal, vérification, correction</h2>
+<table class="inc">
+<tr><th>Incident</th><th>Premier signal</th><th>Vérifier</th><th>Corriger</th></tr>
+<tr><td>Données invalides</td><td>run Kubeflow arrêté à la validation</td><td>logs de l'étape, rapport Great Expectations</td><td>corriger la source ; la gate a bloqué avant l'entraînement</td></tr>
+<tr><td>Drift</td><td>alerte ScoringDataDrift</td><td>Grafana par variable, logs du job de dérive</td><td>vrai changement ? ré-entraînement par le pipeline, gate</td></tr>
+<tr><td>Service muet</td><td>ScoringNoReplicaAvailable, 5xx</td><td><code>kubectl get isvc,pods -n scoring</code>, <code>describe pod</code></td><td>image, sonde ou mémoire (OOMKilled) : correctif par commit</td></tr>
+<tr><td>Déploiement bloqué</td><td>Argo CD OutOfSync ou Degraded</td><td>application Argo CD, événements, révision KServe</td><td>corriger le manifest dans Git, jamais à la main</td></tr>
+<tr><td>Modèle dégradé</td><td>taux de départs prédits anormal</td><td><code>/metadata</code>, alias MLflow, coût sur un lot étiqueté</td><td>revenir au champion précédent par un commit</td></tr>
+<tr><td>Secret manquant</td><td>pod en erreur au démarrage</td><td><code>kubectl get externalsecret -n scoring</code>, état SecretSynced</td><td>recréer la source du secret ; ESO resynchronise</td></tr>
+</table>
+<p class="src">Procédures détaillées : monitoring/runbooks.md.</p>
+</section>
+
+<section data-n="16">
+<p class="k">Annexe · décisions</p>
+<h2>Huit décisions documentées (docs/adr)</h2>
+<table style="font-size:15.5pt">
+<tr><td>0001</td><td>Ingestion IBM HR épinglée</td><td>0005</td><td>Dérive des données ou du concept</td></tr>
+<tr><td>0002</td><td>Jeu RH et attributs sensibles</td><td>0006</td><td>Modèle ONNX versionné dans Git</td></tr>
+<tr><td>0003</td><td>Métrique, seuil et sélection du modèle</td><td>0007</td><td>Test A/B (extension de Syrine)</td></tr>
+<tr><td>0004</td><td>Diagnostics isolés sur l'entraînement</td><td>0008</td><td>Optuna (extension d'Aziz)</td></tr>
+</table>
+<p style="margin-top:7mm">Journal de bord : docs/journal.md. Rapport : docs/rapport.pdf. Model card : model-card/model-card.md.</p>
+</section>
+
 </body></html>

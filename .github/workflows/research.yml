@@ -1,0 +1,30 @@
+# Tests de l'étude de recherche (research/jia2026) : environnement à part, épinglé par
+# research/jia2026/requirements.txt (xgboost, lightgbm, statsmodels… absents du socle).
+# Les tests qui exigent le CSV d'origine de l'article sont sautés sans JIA_SOURCE.
+name: Recherche Jia 2026
+
+on: # yamllint disable-line rule:truthy
+  push:
+    branches: [main]
+    paths: ["research/**", ".github/workflows/research.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["research/**", ".github/workflows/research.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests de la recherche
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+      - name: Environnement de recherche
+        run: |
+          uv venv --python 3.12 .venv-research
+          uv pip install --python .venv-research/bin/python -r research/jia2026/requirements.txt
+      - name: Tests (pytest)
+        run: .venv-research/bin/python -m pytest -q -rs research/jia2026

@@ -12,6 +12,7 @@ import logging
 import os
 import sys
 import time
+from datetime import UTC, datetime
 from typing import Annotated, Any
 
 import httpx
@@ -167,7 +168,9 @@ def result():
         for arm in ("A", "B")
     }
     try:
-        return {"experiment": exp.name, **conclude(exp, costs["A"], costs["B"])}
+        started = store.started(exp.name)
+        days = (datetime.now(UTC) - started).total_seconds() / 86400 if started else None
+        return {"experiment": exp.name, **conclude(exp, costs["A"], costs["B"], days)}
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
 

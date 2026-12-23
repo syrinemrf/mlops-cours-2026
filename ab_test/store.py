@@ -66,6 +66,14 @@ class Store:
                 "SELECT variant, decision FROM exposures WHERE experiment = ?", (experiment,)
             ).fetchall()
 
+    def started(self, experiment: str) -> datetime | None:
+        """Date de la première exposition de l'expérience (None si aucune)."""
+        with self._lock:
+            (first,) = self._db.execute(
+                "SELECT MIN(at) FROM exposures WHERE experiment = ?", (experiment,)
+            ).fetchone()
+        return datetime.fromisoformat(first) if first else None
+
     def joined(self, experiment: str) -> list[tuple[str, int, int]]:
         """(variante, étiquette, décision) pour chaque unité dont la vérité est connue."""
         with self._lock:

@@ -68,6 +68,8 @@ Champion **v9**, régression logistique, seuil 0,5, sur 294 profils de test :
 |---|---|---|---|
 | 0,817 | 36 (47 sans modèle) | 13 sur 47 | 2 |
 
+Source : `reports/metrics-served.json`, recalculé sur le modèle ONNX servi par `uv run python packaging/app/evaluate_onnx.py`.
+
 Limites, équité et sécurité : [model card](model-card/model-card.md).
 
 ## Extensions

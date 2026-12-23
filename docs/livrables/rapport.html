@@ -25,7 +25,7 @@ code{font-size:9pt}
 <h2>1. Résumé</h2>
 <p>Le projet prédit quels salariés risquent de partir, à partir de profils fictifs. L'objectif n'est pas le meilleur score, mais une chaîne complète : des données versionnées jusqu'au modèle surveillé en production.</p>
 <ul><li><b>Cycle automatique : 17 min 59 s</b> entre la détection d'une dérive et la promotion du nouveau modèle.</li>
-<li><b>Modèle en production (v9)</b> : ROC AUC 0,817, coût métier 36 contre 47 si l'on ne signale personne.</li>
+<li><b>Modèle en production (v9)</b> : ROC AUC 0,817, coût métier 36 contre 47 si l'on ne signale personne (<code>reports/metrics-served.json</code>).</li>
 <li><b>Alerte de dérive reçue en 11 min 52 s</b>, sur les 2 variables déformées et aucune des 25 autres.</li></ul>
 <p>Notre principale leçon : la promotion automatique a choisi un modèle moins coûteux sur des données dérivées, mais le test A/B ne montre aucun gain sur la population habituelle.</p>
 
@@ -68,7 +68,7 @@ code{font-size:9pt}
 <p>Six alertes couvrent la latence, le budget d'erreur, la dérive, le taux de départs prédits, l'absence de pod et l'arrêt du job de dérive. Chacune renvoie à une procédure.</p>
 <h3>Deux incidents réels</h3>
 <ul><li><b>Suivi perdu.</b> Pendant la démonstration du Lab 6, le webhook a perdu la connexion au pipeline et abandonné un modèle pourtant promu. Il se reconnecte désormais, avec un test.</li>
-<li><b>Cluster en boucle de redémarrage.</b> L'API Kubernetes s'arrêtait sans cesse. Nous avons d'abord soupçonné Prometheus. Le code de sortie 137 et la mémoire compressée par Windows ont montré la vraie cause : trop peu de RAM. Mettre Argo CD en pause a fait tomber la charge de 19 à 2,5.</li></ul>
+<li><b>Cluster en boucle de redémarrage.</b> L'API Kubernetes s'arrêtait sans cesse. Nous avons d'abord soupçonné Prometheus. Le code de sortie 137 et la mémoire compressée par Windows ont montré la vraie cause : trop peu de RAM. Mettre Argo CD en pause a suffi à stabiliser le cluster.</li></ul>
 
 <h2>7. Gouvernance</h2>
 <table><tr><th>Groupe</th><th class="n">Profils</th><th class="n">Départs réels</th><th class="n">Signalés</th><th class="n">Départs repérés</th></tr>
@@ -101,7 +101,7 @@ code{font-size:9pt}
 <figure><img src="couverture.png" style="width:92%" alt="Couverture des intervalles par méthode"><figcaption>Part des groupes dont le total réel tombe dans l'intervalle annoncé à 90 %. Calibrer XGBoost rapproche la couverture de 90 % dans les simulations (analyse exploratoire).</figcaption></figure>
 <p>Nos six hypothèses fixées d'avance n'ont pas été confirmées, et nous le publions. Détail : <a href="https://github.com/syrinemrf/mlops-cours-2026/pull/13">PR #13</a>.</p>
 <h3>Compromis</h3>
-<ul><li><b>Coûts 1:1</b>, faute de métier à interroger. Sur le test habituel, la v7 devient préférable dès qu'un départ manqué coûte plus qu'une fausse alerte ; sur le lot dérivé, à partir de trois fois plus.</li><li><b>Gate sur données dérivées</b> : elle devrait aussi vérifier le test habituel.</li><li><b>Un seul poste</b> : tout le système ne tient pas en même temps dans 14 Go de RAM.</li><li><b>Deux registres MLflow</b> : la v9 d'Aziz n'est pas celle de Syrine. Seul l'identifiant du run fait foi.</li></ul>
+<ul><li><b>Coûts 1:1</b>, faute de métier à interroger. Sur le test habituel, la v7 a 7 départs manqués de moins et 6 fausses alertes de plus : elle est préférable dès qu'un départ manqué coûte plus de 6/7 d'une fausse alerte, donc déjà à coûts égaux (35 contre 36). Sur le lot dérivé, la v9 reste meilleure tant qu'un départ manqué coûte moins de 3 fois une fausse alerte.</li><li><b>Gate sur données dérivées</b> : elle devrait aussi vérifier le test habituel.</li><li><b>Un seul poste</b> : tout le système ne tient pas en même temps dans 14 Go de RAM.</li><li><b>Deux registres MLflow</b> : la v9 d'Aziz n'est pas celle de Syrine. Seul l'identifiant du run fait foi.</li></ul>
 <h3>Avec plus de temps</h3>
 <p>Données réelles et datées, registre partagé, environnements séparés, validation humaine avant la production, et test de la méthode de recherche sur l'enquête saoudienne utilisée par Jia.</p>
 </body></html>

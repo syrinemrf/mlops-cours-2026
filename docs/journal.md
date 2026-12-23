@@ -203,7 +203,7 @@ Mode d'emploi (à garder en tête du fichier) :
 - **Suite :** extension d'Aziz, vidéo, déploiement, tags `j1`, `j2` et `final`.
 - **Scripts :** ceux des labs 2 à 9 n'étaient pas exécutables dans Git depuis le commit initial ; `make check-m2` à `check-m8` échouaient. Droits corrigés.
 - **Fournisseur :** Google Cloud Run remplace AWS ; le service s'arrête sans trafic, donc 0 $ attendu pour notre usage.
-- **Cloud testé :** API déployée sur Cloud Run, 294 prédictions sans échec, puis service supprimé.
+- **Cloud testé :** API déployée sur Cloud Run, 294 prédictions sans échec, puis service supprimé. Redéployé le 20 décembre et laissé en ligne pour la soutenance (0 $ attendu, alerte budgétaire à 1, 2,5 et 5 $).
 - **Correction :** la ROC AUC de la v9 sur le test habituel est 0,817 ; 0,802 venait du lot dérivé du Lab 6.
 
 ## S20 — 2026-12-23 — Extension hpo : recherche d'hyperparamètres avec Optuna

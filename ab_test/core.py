@@ -89,8 +89,13 @@ def bootstrap_difference(cost_a, cost_b, alpha: float, draws: int = 5000, seed: 
     return {"diff": float(b.mean() - a.mean()), "ci": [float(low), float(high)]}
 
 
-def conclude(exp: Experiment, cost_a, cost_b) -> dict:
-    """Applique la règle de décision fixée à l'avance. Un coût plus bas est meilleur."""
+def conclude(exp: Experiment, cost_a, cost_b, days: float | None = None) -> dict:
+    """Applique la règle de décision fixée à l'avance. Un coût plus bas est meilleur.
+
+    days : durée écoulée depuis la première exposition. Avant min_days, aucune
+    conclusion définitive, même si l'effectif est atteint (effets jour de semaine,
+    nouveauté). None : durée inconnue (rejeu hors ligne), règle non appliquée.
+    """
     rule, n_a, n_b = exp.decision, len(cost_a), len(cost_b)
     if min(n_a, n_b) < 2:
         raise ValueError("pas assez d'unités avec vérité terrain")
@@ -99,24 +104,29 @@ def conclude(exp: Experiment, cost_a, cost_b) -> dict:
     effect = rule["minimum_detectable_effect"]
     needed = sample_size(pooled, effect, rule["alpha"], rule["power"], exp.share_b)
     srm = srm_p_value(n_a, n_b, exp.share_b)
-    enough = n_a >= needed["A"] and n_b >= needed["B"]
+    enough_units = n_a >= needed["A"] and n_b >= needed["B"]
+    enough_days = days is None or days >= rule.get("min_days", 0)
+    enough = enough_units and enough_days
+    short = "effectif insuffisant" if not enough_units else "durée minimale non atteinte"
     low, high = result["ci"]
     if srm < rule["srm_alpha"]:
         verdict = "test invalide : répartition A/B anormale"
     elif high < 0:
-        verdict = "B gagne" if enough else "signal en faveur de B, effectif insuffisant"
+        verdict = "B gagne" if enough else f"signal en faveur de B, {short}"
     elif low > 0:
-        verdict = "A gagne" if enough else "signal en faveur de A, effectif insuffisant"
+        verdict = "A gagne" if enough else f"signal en faveur de A, {short}"
     elif enough:
         verdict = "pas de différence détectable"
     else:
-        verdict = "pas de différence détectable, effectif insuffisant pour conclure"
+        verdict = f"pas de différence détectable, {short} pour conclure"
     return result | {
         "n": {"A": n_a, "B": n_b},
         "cost": {"A": float(np.mean(cost_a)), "B": float(np.mean(cost_b))},
         "needed": needed,
         "detectable_effect": detectable_effect(pooled, n_a, n_b, rule["alpha"], rule["power"]),
         "srm_p_value": srm,
-        "enough_units": enough,
+        "enough_units": enough_units,
+        "days": None if days is None else round(float(days), 2),
+        "enough_days": enough_days,
         "verdict": verdict,
     }

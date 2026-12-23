@@ -74,6 +74,18 @@ def test_verdicts():
     assert "invalide" in conclude(EXP, high, low[:1000])["verdict"]
 
 
+def test_duree_minimale_appliquee():
+    """Effectif atteint mais min_days non écoulé : pas de verdict définitif."""
+    rng = np.random.default_rng(0)
+    high, low = rng.binomial(1, 0.30, 5000), rng.binomial(1, 0.10, 5000)
+    min_days = EXP.decision["min_days"]
+    early = conclude(EXP, high, low, days=min_days - 1)
+    assert early["verdict"] == "signal en faveur de B, durée minimale non atteinte"
+    assert early["enough_units"] and not early["enough_days"]
+    assert conclude(EXP, high, low, days=min_days)["verdict"] == "B gagne"
+    assert conclude(EXP, high, low)["verdict"] == "B gagne"  # durée inconnue (rejeu)
+
+
 def test_faux_positifs_et_puissance():
     """Sur 400 expériences simulées : environ 5 % d'alertes sans effet, 80 % avec l'effet visé."""
     rng, base, effect = np.random.default_rng(7), 0.12, 0.03
@@ -131,6 +143,7 @@ def test_routeur_de_bout_en_bout(router):
     assert again.json() == {"recorded": False}
     result = http.get("/result", headers=AUTH).json()
     assert sum(result["n"].values()) == 60
+    assert 0 <= result["days"] < 1 and not result["enough_days"]  # min_days appliqué
     text = http.get("/metrics").text
     exposed = [ln for ln in text.splitlines() if ln.startswith("ab_predictions_total{")]
     assert sum(float(ln.split()[-1]) for ln in exposed) == 60  # les répétitions sont ignorées
