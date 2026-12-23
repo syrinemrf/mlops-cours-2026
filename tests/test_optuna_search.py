@@ -121,6 +121,18 @@ def test_etude_persistee_reprise_par_un_second_appel(contract, train_xy, tmp_pat
     assert len(etude.trials) == 4
 
 
+def test_etude_persistee_neuve_si_les_donnees_changent(contract, make_frame, train_xy, tmp_path):
+    """Nouvelles données (ré-entraînement du CT) : pas de reprise des anciens essais."""
+    X, y = train_xy
+    url = f"sqlite:///{tmp_path / 'etude.db'}"
+    tune(contract, X, y, SPACE_LR, 3, 2, storage=url)
+    X2, y2 = X.iloc[:150], y.iloc[:150]
+    etude = tune(contract, X2, y2, SPACE_LR, 3, 2, storage=url)
+    assert len(etude.trials) == 2
+    assert optuna_search.data_fingerprint(X, y) != optuna_search.data_fingerprint(X2, y2)
+    assert optuna_search.data_fingerprint(X, y) == optuna_search.data_fingerprint(X.copy(), y)
+
+
 def test_make_storage(tmp_path):
     from src.optuna_search import make_storage
 

@@ -13,6 +13,7 @@ Chaque essai (terminé ou élagué) est un run MLflow enfant d'un run parent, da
 """
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -20,6 +21,7 @@ from pathlib import Path
 import mlflow
 import numpy as np
 import optuna
+import pandas as pd
 import yaml
 from mlflow import MlflowClient
 from sklearn.metrics import roc_auc_score
@@ -67,6 +69,18 @@ def best_business_cost(cfg, y, proba) -> tuple[float, float]:
     return float(costs[best]), float(grid[best])
 
 
+def data_fingerprint(X, y) -> str:
+    """Empreinte courte du jeu d'entraînement (features + cible, ordre des lignes compris).
+
+    Elle entre dans le nom de l'étude persistée : après un ré-entraînement sur des données
+    nouvelles (CT du Lab 6), une nouvelle étude démarre au lieu de reprendre des essais
+    mesurés sur les anciennes données.
+    """
+    frame = X.reset_index(drop=True).assign(__target__=np.asarray(y))
+    hashed = pd.util.hash_pandas_object(frame, index=False).to_numpy()
+    return hashlib.sha256(hashed.tobytes()).hexdigest()[:12]
+
+
 def make_storage(url):
     """SQLite : attendre jusqu'à 60 s un verrou (essais en parallèle) ; sinon URL telle quelle."""
     if not url:
@@ -105,7 +119,7 @@ def tune(
         sampler=optuna.samplers.TPESampler(seed=seed),
         pruner=optuna.pruners.MedianPruner(**(pruner or {})),
         storage=make_storage(storage),
-        study_name=f"scoring-seed{seed}",
+        study_name=f"scoring-seed{seed}-{data_fingerprint(X, y)}",
         load_if_exists=bool(storage),
     )
     study.optimize(

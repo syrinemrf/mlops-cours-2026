@@ -1,9 +1,9 @@
 # ADR-0008 — Rechercher les hyperparamètres avec Optuna, mesurés par validation croisée
 
-- **Statut :** proposé (extension `ext/optuna`, déclarée `hpo`)
+- **Statut :** accepté (extension `ext/optuna`, déclarée `hpo`)
 - **Date :** 2026-12-23
 - **Auteur(s) :** @MohamedAzizKouch
-- **Relu par :** en attente (@syrinemrf)
+- **Relu par :** @syrinemrf (2026-12-24)
 - **Périmètre :** extension personnelle, protocole pédagogique A
 - **Liens :** PR #17, issue du cours #9, `src/optuna_search.py`, `params.yaml` (section `hpo`), expérience MLflow `scoring-optuna`
 
