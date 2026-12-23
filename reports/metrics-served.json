@@ -1,0 +1,27 @@
+{
+  "model_version": "9",
+  "run_id": "06f69bed9bc447d3a257cb6b98a65141",
+  "onnx_sha256": "5bfddac9f5a260d564fcbfa4715d147fdbfe2d9a63ecfc7a0c7e23dde362a943",
+  "tn": 245.0,
+  "fp": 2.0,
+  "fn": 34.0,
+  "tp": 13.0,
+  "pr_auc_trapezoidal": 0.5832,
+  "brier_score": 0.1014,
+  "log_loss": 0.3586,
+  "roc_auc": 0.817,
+  "average_precision": 0.5869,
+  "f1": 0.4194,
+  "precision": 0.8667,
+  "recall": 0.2766,
+  "accuracy": 0.8776,
+  "business_cost": 36.0,
+  "decision_threshold": 0.5,
+  "confusion": {
+    "tn": 245,
+    "fp": 2,
+    "fn": 34,
+    "tp": 13
+  },
+  "n_test": 294
+}
