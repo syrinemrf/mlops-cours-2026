@@ -5,7 +5,7 @@
 - **Auteur(s) :** @MohamedAzizKouch
 - **Relu par :** en attente (@syrinemrf)
 - **Périmètre :** extension personnelle, protocole pédagogique A
-- **Liens :** `src/optuna_search.py`, `tests/test_optuna_search.py`, expérience MLflow `scoring-optuna`, PR à renseigner
+- **Liens :** `src/optuna_search.py`, `tests/test_optuna_search.py`, expérience MLflow `scoring-optuna`, PR #17
 
 ## Contexte
 
