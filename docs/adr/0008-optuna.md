@@ -1,49 +1,53 @@
 # ADR-0008 — Rechercher les hyperparamètres avec Optuna, mesurés par validation croisée
 
-- **Statut :** proposé (extension `ext/optuna`)
+- **Statut :** proposé (extension `ext/optuna`, déclarée `hpo`)
 - **Date :** 2026-12-23
 - **Auteur(s) :** @MohamedAzizKouch
 - **Relu par :** en attente (@syrinemrf)
 - **Périmètre :** extension personnelle, protocole pédagogique A
-- **Liens :** `src/optuna_search.py`, `tests/test_optuna_search.py`, expérience MLflow `scoring-optuna`, PR #17
+- **Liens :** PR #17, issue du cours #9, `src/optuna_search.py`, `params.yaml` (section `hpo`), expérience MLflow `scoring-optuna`
 
 ## Contexte
 
-Le Lab 1 choisit le modèle par une grille fixe de 22 runs. Elle ne s'adapte pas : tous les points
-sont évalués, y compris ceux qui sont clairement mauvais. Le jeu d'entraînement est petit
-(1176 lignes) et le jeu de test contient 47 départs seulement, donc un choix fait sur le test serait
-bruité et biaisé. Le poste n'a ni GPU ni beaucoup de RAM, et le cluster kind est déjà chargé.
+Le Lab 1 choisit le modèle par une grille fixe de 22 runs, qui évalue tous les points, y compris
+les mauvais. Le jeu d'entraînement est petit (1176 lignes) et le test ne contient que 47 départs :
+choisir sur le test serait bruité et biaisé. Le poste n'a ni GPU ni beaucoup de RAM, et le cluster
+kind est déjà chargé.
 
 ## Options envisagées
 
 | Option | Avantages | Inconvénients |
 |---|---|---|
-| Grille du Lab 1 (statu quo) | Simple, déjà en place | Coût fixe, aucune adaptation, 3 familles figées |
-| **Optuna (TPE, en Python)** | Concentre les essais là où le score monte ; une dépendance seulement ; chaque essai tracé dans MLflow | Dépendance de plus ; sur un petit jeu le gain peut être nul |
+| Grille du Lab 1 (statu quo) | Simple, déjà en place | Coût fixe, aucune adaptation, pas d'élagage |
+| **Optuna (TPE + pruner)** | Concentre les essais, abandonne les mauvais, une seule dépendance, essais tracés dans MLflow | Dépendance de plus ; sur un petit jeu le gain peut être nul |
 | Katib (Kubeflow) | Natif Kubernetes | CRD et contrôleurs à installer, lourd pour 1176 lignes |
 
 ## Décision
 
-1. **Nous utilisons Optuna avec l'échantillonneur TPE et une graine fixe**, dans `src/optuna_search.py`.
-   La recherche couvre la famille de modèle (régression logistique, forêt aléatoire, gradient
-   boosting) et ses hyperparamètres.
-2. **Objectif : ROC AUC en validation croisée à 5 plis sur l'entraînement seul**, la métrique
-   principale de `dataset.yaml`. Le jeu de test n'est jamais lu pendant la recherche : il sert une
-   seule fois, par `src/train.py`, avec les paramètres retenus.
-3. **Traçabilité** : un run parent et un run imbriqué par essai dans `scoring-optuna`, avec la
-   commande d'entraînement du meilleur essai (`optuna_best.json`).
-4. Résultat mesuré (30 essais, graine 42, parent `0cf748d6…`) : la régression logistique
-   (`C = 1,88`) l'emporte, avec 0,854 ± 0,029 en validation croisée. Environ 20 essais sur 30 s'y
-   sont concentrés. Sur le test, ce modèle donne ROC AUC 0,835 et coût 36, contre 0,837 et coût 35
-   pour le défaut de `params.yaml` (`C = 1,0`).
+1. **Nous utilisons Optuna (TPE, graine fixe, `MedianPruner`)** dans `src/optuna_search.py`.
+   L'espace de recherche, le budget (`n_trials` ou `timeout`), le nombre de workers et le pruner
+   sont versionnés dans la section `hpo` de `params.yaml`.
+2. **Objectif : ROC AUC en validation croisée à 5 plis sur l'entraînement seul**, métrique
+   principale de `dataset.yaml`. Le coût métier au seuil optimal est enregistré à chaque essai.
+3. **Le jeu de test n'est lu qu'après la recherche**, pour comparer le meilleur essai au modèle du
+   socle avec un intervalle de confiance (bootstrap apparié, 2000 rééchantillons).
+4. **Traçabilité :** un run MLflow enfant par essai (terminé ou élagué), sous un run parent de
+   l'expérience `scoring-optuna`, avec le graphique d'importance des hyperparamètres.
+5. **Résultat mesuré** (run parent `015d1dfa…`, 30 essais, graine 42) : 9 essais élagués ; la
+   régression logistique (`C = 1,88`) l'emporte avec 0,854 ± 0,029 en validation croisée ; au test,
+   ROC AUC 0,8350 contre 0,8369 pour le socle, gain −0,0018, IC95 % [−0,0049 ; +0,0012].
+   Deux lancements donnent le même meilleur essai (n°26). Durée : 52 s sur le poste.
+6. **Suite de la PR :** étape `tune_hyperparams` du pipeline KFP, étude persistée (SQLite sur
+   volume) et enregistrement du meilleur modèle en `challenger`, qui ne devient `champion` que par
+   la gate existante.
 
 ## Conséquences
 
-- **Positives :** la méthode de choix est reproductible, sans fuite vers le test, et le défaut du
-  projet est confirmé : forêt aléatoire et gradient boosting sont moins bons ici.
-- **Négatives / dette acceptée :** sur ce jeu, Optuna n'apporte pas de gain : l'écart de 0,002 est
-  dans le bruit (écart-type entre plis de 0,03 ; 47 positifs au test). Nous gardons donc le modèle du
-  socle. La recherche n'est pas branchée dans le pipeline KFP : elle se lance à la main. On rouvrira
-  la décision si les données changent beaucoup (dérive du Lab 6) ou si le jeu grossit.
-- **Vérification :** `tests/test_optuna_search.py` (reproductibilité, compatibilité des noms avec la
-  ligne de commande de `train.py`, conversion de `none`) ; la CI relit `uv.lock`.
+- **Positives :** choix reproductible et sans fuite vers le test ; espace et budget modifiables
+  sans toucher au code ; les essais inutiles sont abandonnés tôt.
+- **Négatives / dette acceptée :** sur ce jeu, aucun gain démontré (l'intervalle contient 0) : le
+  modèle du socle reste le bon choix. Avec plusieurs workers (`n_jobs > 1`) l'ordre des essais n'est
+  plus reproductible ; la reproductibilité est garantie pour `n_jobs = 1`. On rouvrira la décision si
+  les données changent fortement (dérive du Lab 6) ou si le jeu grossit.
+- **Vérification :** `tests/test_optuna_search.py` (même graine → même meilleur essai, budget en
+  durée, espace compatible avec `train.py`, comparaison au socle) ; CI qui relit `uv.lock`.

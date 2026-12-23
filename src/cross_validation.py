@@ -39,8 +39,11 @@ def validate_predictions(y, proba):
     return y, proba
 
 
-def cross_validate_oof(model: Pipeline, X: pd.DataFrame, y, seed: int):
-    """Clone/refit the full preprocessing pipeline separately in every train fold."""
+def cross_validate_oof(model: Pipeline, X: pd.DataFrame, y, seed: int, on_fold=None):
+    """Clone/refit the full preprocessing pipeline separately in every train fold.
+
+    on_fold(fold, fold_scores), if given, is called after each fold (Optuna pruning).
+    """
     y, _ = validate_predictions(y, np.zeros(len(y)))
     if not isinstance(X, pd.DataFrame) or len(X) != len(y):
         raise ValueError("Expected a DataFrame aligned positionally with labels")
@@ -80,6 +83,8 @@ def cross_validate_oof(model: Pipeline, X: pd.DataFrame, y, seed: int):
             )
             identities.append({"train": training.tolist(), "validation": validation.tolist()})
             del fitted
+            if on_fold:
+                on_fold(fold, fold_scores)
     if not np.all(seen == 1):
         raise ValueError("Every training row must receive exactly one out-of-fold prediction")
     validate_predictions(y, proba)

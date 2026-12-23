@@ -63,3 +63,24 @@ drift:
   # le seuil) ; x 0.75 donne 0.362 (4/31) et respecte toujours le contrat (103 contrôles).
   ct_scale:
     MonthlyIncome: 0.75
+
+# Extension hpo (Optuna) : src/optuna_search.py. L'espace de recherche est versionné ici.
+hpo:
+  n_trials: 30  # budget : nombre d'essais, ou durée maximale (timeout) ; le premier atteint arrête
+  timeout: null  # secondes
+  n_jobs: 1  # essais en parallèle (threads) ; 1 = même graine, même meilleur essai
+  pruner:  # MedianPruner : abandonne un essai dont le ROC AUC moyen est sous la médiane
+    n_startup_trials: 5
+    n_warmup_steps: 2
+  space:
+    logistic_regression:
+      C: {low: 0.001, high: 100.0, log: true}
+      class_weight: [none, balanced]
+    random_forest:
+      n_estimators: {low: 100, high: 500, step: 50}
+      max_depth: {low: 2, high: 16}
+      class_weight: [none, balanced]
+    gradient_boosting:
+      n_estimators: {low: 50, high: 400, step: 50}
+      max_depth: {low: 2, high: 5}
+      learning_rate: {low: 0.01, high: 0.3, log: true}
