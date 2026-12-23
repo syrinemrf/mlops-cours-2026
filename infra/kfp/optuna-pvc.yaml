@@ -1,0 +1,13 @@
+# Volume de l'étude Optuna (extension hpo) : base SQLite persistée entre les runs du pipeline.
+# À appliquer sur le cluster avant de compiler avec OPTUNA_PVC=optuna-study :
+#   kubectl --context kind-mlops-lab apply -f infra/kfp/optuna-pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: optuna-study
+  namespace: kubeflow
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi

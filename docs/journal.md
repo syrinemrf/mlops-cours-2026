@@ -205,3 +205,13 @@ Mode d'emploi (à garder en tête du fichier) :
 - **Fournisseur :** Google Cloud Run remplace AWS ; le service s'arrête sans trafic, donc 0 $ attendu pour notre usage.
 - **Cloud testé :** API déployée sur Cloud Run, 294 prédictions sans échec, puis service supprimé.
 - **Correction :** la ROC AUC de la v9 sur le test habituel est 0,817 ; 0,802 venait du lot dérivé du Lab 6.
+
+## S20 — 2026-12-23 — Extension hpo : recherche d'hyperparamètres avec Optuna
+
+- **Pilote :** Aziz avec assistance IA ; branche `ext/optuna` (PR #17), déclarée dans l'issue du cours #9 (`hpo`, ★★).
+- **Fait :** `src/optuna_search.py` (TPE, pruner, espace de recherche dans `params.yaml`), étape KFP `tune_hyperparams` avant l'entraînement, étude SQLite sur volume, image du pipeline en 1.3.0.
+- **Démo :** run KFP de 30 essais sur 2 workers (19 terminés, 11 élagués), tous tracés dans MLflow (`scoring-optuna`) ; `@challenger` v12 créé, `@champion` v11 inchangé.
+- **Résultat :** pas de gain démontré. Meilleur essai : régression logistique, `C = 0,276`, ROC AUC de CV 0,856. Au test : +0,0011 sur le socle, IC95 % [−0,0042 ; +0,0065].
+- **Vérifié :** 217 tests réussis, `ruff` propre, pipeline compilé avec et sans l'étape Optuna.
+- **Attention :** l'image du pipeline passe de 1.2.0 à 1.3.0 (DAG Airflow aligné) ; après la fusion, relancer `make pipeline-image` sur chaque cluster.
+- **Suite :** relecture de Syrine, page du rapport, poster et diapositives, fusion de la PR #17.

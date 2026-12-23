@@ -11,6 +11,7 @@ paramètre ne doit dépendre d'une constante de ce module.
 """
 
 import os
+from typing import NamedTuple
 
 from kfp import dsl
 from kfp.dsl import (
@@ -27,7 +28,7 @@ from kfp.dsl import (
 
 # Image construite et poussée à l'étape 2.4. Nouveau code dans l'image = nouveau tag.
 # Surcharge possible à la compilation : PIPELINE_IMAGE=… python -m pipelines.scoring_pipeline
-PIPELINE_IMAGE = os.getenv("PIPELINE_IMAGE", "localhost:5001/scoring-pipeline:1.2.0")
+PIPELINE_IMAGE = os.getenv("PIPELINE_IMAGE", "localhost:5001/scoring-pipeline:1.3.0")
 
 # Serveur MLflow du cours vu depuis un pod (DNS interne <service>.<namespace>)
 MLFLOW_URI = "http://mlflow.mlflow:5000"
@@ -282,3 +283,78 @@ def register_model(
         f"name = '{MODEL_NAME}' and run_id = '{run_id}'"
     )
     return str(versions[0].version)
+
+
+@dsl.component(base_image=PIPELINE_IMAGE, install_kfp_package=False)
+def tune_hyperparams(
+    train_data: Input[Dataset],
+    best_report: Output[Artifact],
+    enabled: bool,
+    model_type: str,
+    C: float,
+    class_weight: str,
+    n_estimators: int,
+    max_depth: str,
+    learning_rate: float,
+    random_state: int,
+    n_trials: int,
+    timeout: int,
+    n_jobs: int,
+    mlflow_uri: str,
+    storage: str,
+) -> NamedTuple(
+    "TunedParams",
+    [
+        ("model_type", str),
+        ("C", float),
+        ("class_weight", str),
+        ("n_estimators", int),
+        ("max_depth", str),
+        ("learning_rate", float),
+    ],
+):
+    """Extension hpo : python -m src.optuna_search (Optuna, TPE, pruner) sur le jeu d'entraînement.
+
+    enabled=False : renvoie les valeurs reçues, sans rien chercher (pipeline du socle inchangé).
+    enabled=True  : renvoie la famille et les hyperparamètres du meilleur essai ; chaque essai est
+    un run MLflow enfant (expérience scoring-optuna). Le jeu de test n'est jamais lu ici.
+    """
+    import json
+    from collections import namedtuple
+    from pathlib import Path
+
+    from pipelines.stage import run_stage
+    from src.train import TRAIN_CSV
+
+    Tuned = namedtuple(
+        "Tuned", ["model_type", "C", "class_weight", "n_estimators", "max_depth", "learning_rate"]
+    )
+    best = {"family": model_type, "hyperparams": {}}
+    if enabled:
+        args = ["--n_trials", n_trials, "--seed", random_state, "--n_jobs", n_jobs]
+        args += ["--output", "reports/optuna_best.json"]
+        if timeout > 0:
+            args += ["--timeout", timeout]
+        run_stage(
+            "src.optuna_search",
+            args=args,
+            inputs={str(TRAIN_CSV): train_data.path},
+            outputs={"reports/optuna_best.json": best_report.path},
+            env={
+                "MLFLOW_TRACKING_URI": mlflow_uri,
+                "OPTUNA_STORAGE": storage,
+                "LAUNCHED_BY": "kfp",
+            },
+        )
+        best = json.loads(Path(best_report.path).read_text())
+    else:
+        Path(best_report.path).write_text(json.dumps({"enabled": False}))
+    hyper = best["hyperparams"]
+    return Tuned(
+        best["family"],
+        float(hyper.get("C", C)),
+        str(hyper.get("class_weight", class_weight)),
+        int(hyper.get("n_estimators", n_estimators)),
+        str(hyper.get("max_depth", max_depth)),
+        float(hyper.get("learning_rate", learning_rate)),
+    )

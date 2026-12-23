@@ -75,7 +75,7 @@ Limites, équité et sécurité : [model card](model-card/model-card.md).
 | Membre | Extension | Lien |
 |---|---|---|
 | Syrine | Test A/B ★★★ | [PR #12](https://github.com/syrinemrf/mlops-cours-2026/pull/12) |
-| Aziz | à déclarer | |
+| Aziz | Optimisation d'hyperparamètres Optuna (`hpo`) ★★ | [PR #17](https://github.com/syrinemrf/mlops-cours-2026/pull/17) |
 
 Travail de recherche : reproduction critique et extension de Jia (2026),
 [PR #13](https://github.com/syrinemrf/mlops-cours-2026/pull/13).
