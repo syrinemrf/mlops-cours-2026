@@ -37,9 +37,14 @@ kind est déjà chargé.
    régression logistique (`C = 1,88`) l'emporte avec 0,854 ± 0,029 en validation croisée ; au test,
    ROC AUC 0,8350 contre 0,8369 pour le socle, gain −0,0018, IC95 % [−0,0049 ; +0,0012].
    Deux lancements donnent le même meilleur essai (n°26). Durée : 52 s sur le poste.
-6. **Suite de la PR :** étape `tune_hyperparams` du pipeline KFP, étude persistée (SQLite sur
-   volume) et enregistrement du meilleur modèle en `challenger`, qui ne devient `champion` que par
-   la gate existante.
+6. **Étape du pipeline KFP :** `tune_hyperparams` s'exécute avant `train` (paramètre `tune`, faux
+   par défaut : le pipeline du socle reste inchangé). L'étude est stockée en SQLite sur un volume
+   (`infra/kfp/optuna-pvc.yaml`, compilation avec `OPTUNA_PVC`) et les essais tournent sur 2
+   workers. Le meilleur modèle est enregistré `@challenger` par l'étape `register_model` existante
+   et ne devient `@champion` que par la gate. Run KFP du 2026-12-23 (parent MLflow `a1b62887…`) :
+   30 essais (19 terminés, 11 élagués), meilleur essai n°15 (régression logistique, `C = 0,276`,
+   CV 0,856), challenger v12. Au test : gain de +0,0011 sur le socle, IC95 % [−0,0042 ; +0,0065].
+   Avec 2 workers l'ordre des essais change : le meilleur essai diffère du lancement local.
 
 ## Conséquences
 
