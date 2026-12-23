@@ -14,6 +14,7 @@ Les hyper-paramètres par défaut sont lus dans params.yaml AU MOMENT DE LA COMP
 params.yaml reste la seule source des valeurs par défaut, comme pour dvc repro.
 """
 
+import os
 from pathlib import Path
 
 import yaml
@@ -27,12 +28,17 @@ from pipelines.components import (
     prepare_features,
     register_model,
     train_model,
+    tune_hyperparams,
     validate_data,
     validate_model,
 )
 
 PARAMS = yaml.safe_load(Path("params.yaml").read_text(encoding="utf-8"))
-TRAIN, DRIFT = PARAMS["train"], PARAMS["drift"]
+TRAIN, DRIFT, HPO = PARAMS["train"], PARAMS["drift"], PARAMS["hpo"]
+# Étude Optuna persistée : PVC « optuna-study » (infra/kfp/optuna-pvc.yaml). Sans OPTUNA_PVC à
+# la compilation, l'étude vit en mémoire dans le pod et le pipeline du socle n'a besoin de rien.
+HPO_PVC = os.getenv("OPTUNA_PVC", "")
+HPO_STORAGE = "sqlite:////optuna/study.db" if HPO_PVC else ""
 
 
 @dsl.pipeline(
@@ -53,6 +59,10 @@ def scoring_pipeline(
     psi_threshold: float = DRIFT["psi_threshold"],
     drift_share: float = DRIFT["drift_share"],
     challenger_only: bool = True,  # False : @champion déplacé si le gate ROC AUC est atteint
+    tune: bool = False,  # True : Optuna choisit les hyperparamètres avant l'entraînement
+    n_trials: int = HPO["n_trials"],
+    tune_timeout: int = HPO["timeout"] or 0,  # secondes ; 0 = pas de limite de durée
+    tune_n_jobs: int = HPO["n_jobs"],
 ):
     # Source externe (réseau) : 3 nouvelles tentatives, et jamais plus de 10 min
     ingest_task = ingest_data()
@@ -79,16 +89,42 @@ def scoring_pipeline(
     )
     drift_task.set_memory_limit("1Gi")
 
-    train_task = train_model(
-        raw_data=ingest_task.outputs["raw_data"],
+    # Extension hpo : avec tune=True, Optuna choisit la famille et les hyperparamètres ;
+    # sinon l'étape renvoie telles quelles les valeurs ci-dessus (pipeline du socle).
+    tune_task = tune_hyperparams(
         train_data=prep_task.outputs["train_data"],
-        test_data=prep_task.outputs["test_data"],
+        enabled=tune,
         model_type=model_type,
         C=C,
         class_weight=class_weight,
         n_estimators=n_estimators,
         max_depth=max_depth,
         learning_rate=learning_rate,
+        random_state=random_state,
+        n_trials=n_trials,
+        timeout=tune_timeout,
+        n_jobs=tune_n_jobs,
+        mlflow_uri=mlflow_uri,
+        storage=HPO_STORAGE,
+    )
+    tune_task.after(drift_task)  # gate : on ne cherche pas sur des données qui dérivent
+    tune_task.set_cpu_request("500m").set_cpu_limit("2")
+    tune_task.set_memory_request("512Mi").set_memory_limit("2Gi")
+    kubernetes.set_timeout(tune_task, 3600)
+    tune_task.set_caching_options(enable_caching=False)
+    if HPO_PVC:
+        kubernetes.mount_pvc(tune_task, pvc_name=HPO_PVC, mount_path="/optuna")
+
+    train_task = train_model(
+        raw_data=ingest_task.outputs["raw_data"],
+        train_data=prep_task.outputs["train_data"],
+        test_data=prep_task.outputs["test_data"],
+        model_type=tune_task.outputs["model_type"],
+        C=tune_task.outputs["C"],
+        class_weight=tune_task.outputs["class_weight"],
+        n_estimators=tune_task.outputs["n_estimators"],
+        max_depth=tune_task.outputs["max_depth"],
+        learning_rate=tune_task.outputs["learning_rate"],
         random_state=random_state,
         mlflow_uri=mlflow_uri,
         kfp_run_id=dsl.PIPELINE_JOB_ID_PLACEHOLDER,  # remplacé par l'id du run KFP

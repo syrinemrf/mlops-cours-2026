@@ -13,6 +13,7 @@ Chaque essai (terminé ou élagué) est un run MLflow enfant d'un run parent, da
 """
 
 import argparse
+import json
 import os
 from pathlib import Path
 
@@ -66,6 +67,15 @@ def best_business_cost(cfg, y, proba) -> tuple[float, float]:
     return float(costs[best]), float(grid[best])
 
 
+def make_storage(url):
+    """SQLite : attendre jusqu'à 60 s un verrou (essais en parallèle) ; sinon URL telle quelle."""
+    if not url:
+        return None
+    if url.startswith("sqlite"):
+        return optuna.storages.RDBStorage(url, engine_kwargs={"connect_args": {"timeout": 60}})
+    return url
+
+
 def tune(
     cfg, X, y, space, seed, n_trials, timeout=None, n_jobs=1, storage=None, pruner=None,
     callbacks=None,
@@ -94,9 +104,9 @@ def tune(
         direction="maximize",
         sampler=optuna.samplers.TPESampler(seed=seed),
         pruner=optuna.pruners.MedianPruner(**(pruner or {})),
-        storage=storage,
+        storage=make_storage(storage),
         study_name=f"scoring-seed{seed}",
-        load_if_exists=storage is not None,
+        load_if_exists=bool(storage),
     )
     study.optimize(
         objective, n_trials=n_trials, timeout=timeout, n_jobs=n_jobs, callbacks=callbacks or []
@@ -181,9 +191,10 @@ def main(argv=None) -> None:
     parser.add_argument("--timeout", type=float, default=hpo.get("timeout"))
     parser.add_argument("--n_jobs", type=int, default=hpo.get("n_jobs", 1))
     parser.add_argument("--seed", type=int, default=parse_args([]).random_state)
-    parser.add_argument("--storage", default=os.getenv("OPTUNA_STORAGE"))
+    parser.add_argument("--storage", default=os.getenv("OPTUNA_STORAGE") or None)
     parser.add_argument("--families", nargs="+", choices=list(hpo["space"]))
     parser.add_argument("--compare-test", action="store_true")
+    parser.add_argument("--output", help="écrit le meilleur essai (JSON) à ce chemin")
     args = parser.parse_args(argv)
     if args.n_trials is None and args.timeout is None:
         parser.error("donner --n_trials et/ou --timeout (budget de la recherche)")
@@ -252,6 +263,11 @@ def main(argv=None) -> None:
         except Exception as error:  # moins de 2 essais terminés, etc.
             print(f"Importance des hyperparamètres non tracée : {error}")
 
+    if args.output:
+        out = Path(args.output)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        payload = {**best, "train_command": command, "test_comparison": comparison}
+        out.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     pruned = sum(t.state == optuna.trial.TrialState.PRUNED for t in study.trials)
     print(
         f"Meilleur essai n°{best['trial']} sur {len(study.trials)} ({pruned} élagués) : "

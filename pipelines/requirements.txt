@@ -14,3 +14,6 @@ great-expectations==1.23.2  # contrat de données (gx/)
 evidently==0.7.23       # rapports de drift et de classification
 scipy==1.18.1           # tests KS, chi2, Wasserstein (src/detect_drift.py)
 pytest==9.1.1           # tests comportementaux du modèle (tests/test_model_behavior.py)
+# Extension hpo (src/optuna_search.py)
+optuna==5.1.0
+plotly==5.24.1

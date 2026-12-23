@@ -111,3 +111,19 @@ def test_comparaison_au_socle_sur_le_test(contract, make_frame, train_xy, tmp_pa
     assert res["test_roc_auc_gain"] == pytest.approx(
         res["test_roc_auc_optuna"] - res["test_roc_auc_baseline"]
     )
+
+
+def test_etude_persistee_reprise_par_un_second_appel(contract, train_xy, tmp_path):
+    X, y = train_xy
+    url = f"sqlite:///{tmp_path / 'etude.db'}"
+    tune(contract, X, y, SPACE_LR, 3, 2, storage=url)
+    etude = tune(contract, X, y, SPACE_LR, 3, 2, storage=url)
+    assert len(etude.trials) == 4
+
+
+def test_make_storage(tmp_path):
+    from src.optuna_search import make_storage
+
+    assert make_storage(None) is None and make_storage("") is None
+    assert isinstance(make_storage(f"sqlite:///{tmp_path / 'x.db'}"), optuna.storages.RDBStorage)
+    assert make_storage("postgresql://hote/base") == "postgresql://hote/base"
