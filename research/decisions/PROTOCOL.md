@@ -40,7 +40,7 @@ Gates:
 - **G0** (current): AUC_chal ≥ 0.70;
 - **G1**: AUC_chal > AUC_champ;
 - **G2**: AUC_chal ≥ AUC_champ + 0.01;
-- **G3** (proposed, non-inferiority): G0 and the one-sided 95 % lower bound of AUC_chal − AUC_champ (paired DeLong) > −0.01 and the one-sided 95 % upper bound of the paired cost difference (per profile, z on paired differences) < 0.01;
+- **G3** (non-inferiority gate, in the spirit of the approval-error-control literature, Feng et al. 2021): G0 and the one-sided 95 % lower bound of AUC_chal − AUC_champ (paired DeLong) > −0.01 and the one-sided 95 % upper bound of the paired cost difference (per profile, z on paired differences) < 0.01;
 - **G4** (proposed, superiority): G0 and the DeLong lower bound of AUC_chal − AUC_champ > 0.
 
 Truth labels: a challenger is **harmful** if its true AUC is lower by more than 0.01 or its true cost is higher by more than 0.01 per profile; **beneficial** if not harmful and its true AUC is higher by more than 0.01 or its true cost lower by more than 0.01.
@@ -53,7 +53,7 @@ Reference: 1,176 training rows of W0 (the champion's training set); out-of-sampl
 
 Rules:
 - **R0** (current, above);
-- **R1** (proposed, unlabelled): a column drifts if its PSI exceeds the 1 − 0.05/C quantile of its null distribution, PSI · n_ref·n_cur/(n_ref + n_cur) ~ χ²(k − 1) (Bonferroni over C columns), and PSI ≥ 0.10; the batch drifts if ≥ 10 % of columns drift;
+- **R1** (unlabelled, sample-size-aware PSI in the spirit of Yurdakul & Naranjo 2020): a column drifts if its PSI exceeds the 1 − 0.05/C quantile of its null distribution, PSI · n_ref·n_cur/(n_ref + n_cur) ~ χ²(k − 1) (Bonferroni over C columns), and PSI ≥ 0.10; the batch drifts if ≥ 10 % of columns drift;
 - **R2** (unlabelled, performance estimation): expected cost under the champion's own probabilities (CBPE) on the batch minus on the reference test ≥ 0.02;
 - **R3** (labelled, delayed labels): observed cost on the batch minus observed cost on the reference test ≥ 0.02 and one-sided z-test significant at 5 %.
 
@@ -82,7 +82,7 @@ Policies:
 - **P3** proposed: R1 on the cohort or R3 (cohort cost versus the current test set); if alarm, retrain and gate G3;
 - **P4** retrain every 3 months, gate G3 (isolates the gate).
 
-Outcomes per run: mean monthly **regret** (true cost of the deployed model minus the Bayes cost min(p*, 1 − p*) in the current world), number of retrainings, promotions and **harmful promotions** (promoted model harmful relative to the model it replaces, in the current world, definition of Study A).
+Outcomes per run: **bio-creep** (exploratory, after Feng, Emerson & Simon 2021: true AUC and true cost of the deployed model at month 24 minus those of the initial champion, in D0), mean monthly **regret** (true cost of the deployed model minus the Bayes cost min(p*, 1 − p*) in the current world), number of retrainings, promotions and **harmful promotions** (promoted model harmful relative to the model it replaces, in the current world, definition of Study A).
 
 Replications: 300 per (world, trajectory, π) on IBM.
 
@@ -101,6 +101,10 @@ The 12 p-values are corrected with Holm's procedure at α = 0.05. All other resu
 
 The gates are applied to the real decision that promoted v9 over v7, using both models' predictions on the real test set (294 rows); this illustrates the rules, it is not a test.
 
-## 9. Deviations
+## 9. Amendment before confirmatory runs
+
+Amendment 1 (second commit of this file, before any confirmatory run): after the literature search, the bio-creep outcome was added to Study D and the attributions of R1 and G3 to prior work were made explicit; hypotheses, rules, scenarios and replications are unchanged.
+
+## 10. Deviations
 
 Any deviation from this protocol will be reported in the paper with its reason.
