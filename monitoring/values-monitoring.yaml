@@ -12,6 +12,10 @@ prometheus:
     ruleSelectorNilUsesHelmValues: false
 grafana:
   adminPassword: admin            # lab uniquement
+  # Même version que le chart (13.2.3), sans le suffixe -distroless par défaut : make check-m7
+  # vérifie le dashboard avec `test -f` dans le conteneur grafana, qui exige un shell.
+  image:
+    tag: "13.2.3"
   # Pas de NodePort : le port 30080 du poste est déjà celui de Kourier (Lab 5).
   # Accès par port-forward (kubectl -n monitoring port-forward svc/kube-prom-stack-grafana 3000:80)
   additionalDataSources:
