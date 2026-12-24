@@ -2,8 +2,8 @@
   "dataset": "ibm-hr-attrition",
   "model_name": "scoring-model",
   "model_alias": "champion",
-  "model_version": "9",
-  "run_id": "06f69bed9bc447d3a257cb6b98a65141",
+  "model_version": "11",
+  "run_id": "48034c30daee4321b1f582b13ae3e2f6",
   "target": "Attrition",
   "positive_class": "Yes",
   "threshold": 0.5,
@@ -48,6 +48,6 @@
     ]
   },
   "onnx_opset": 17,
-  "onnx_sha256": "5bfddac9f5a260d564fcbfa4715d147fdbfe2d9a63ecfc7a0c7e23dde362a943",
-  "exported_at": "2026-12-18T20:37:43+00:00"
+  "onnx_sha256": "87acdc2519110df180b0062980c2cc0439d385ae3d95417d6112c252bc7f242a",
+  "exported_at": "2026-12-24T14:56:53+00:00"
 }
