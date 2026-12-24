@@ -26,7 +26,7 @@ sur la [page officielle](https://cloud.google.com/run/pricing), région `europe-
 1. Créer un projet Google Cloud réservé au cours, relié au compte de facturation qui porte le crédit.
 2. Créer une alerte de budget à 5 $. Elle prévient par courriel, mais ne bloque pas la dépense.
 3. `gcloud auth login`
-4. `PROJECT=<id> ./deploy/gcp/cloud-run.sh deploy` (image de la prod Kubernetes, 2.1.8 aujourd'hui), depuis Git Bash ou Linux.
+4. `PROJECT=<id> ./deploy/gcp/cloud-run.sh deploy` (image de la prod Kubernetes : 2.1.28 depuis le 2026-12-24 ; le service en ligne tourne encore sur la 2.1.8), depuis Git Bash ou Linux.
 5. Vérifier :
 
 ```bash

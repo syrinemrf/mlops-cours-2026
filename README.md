@@ -15,8 +15,9 @@ d'un poste à l'autre, seul l'identifiant du run est commun.
 - **Fournisseur** : Google Cloud Run (Belgique), selon la [procédure](docs/deploiement-cloud.md).
 - **État** : en ligne depuis le 2026-12-20. Le premier appel peut être plus lent, le temps du démarrage.
 
-L'image publiée par la CI est autonome et écoute sur le port 8000 :
-`ghcr.io/syrinemrf/mlops-cours-2026/scoring-api:2.1.8` (modèle v9).
+L'image publiée par la CI est autonome et écoute sur le port 8000. La prod Kubernetes sert
+`ghcr.io/syrinemrf/mlops-cours-2026/scoring-api:2.1.28` (modèle v9, métriques Prometheus) depuis le
+2026-12-24 ; Cloud Run sert encore la 2.1.8, avec le même modèle v9.
 
 ## Démarrage rapide
 
@@ -32,7 +33,7 @@ Pipeline, déploiement et surveillance : suivre les énoncés dans `labs/`, puis
 Essayer l'API seule :
 
 ```bash
-docker run --rm -p 8000:8000 ghcr.io/syrinemrf/mlops-cours-2026/scoring-api:2.1.8
+docker run --rm -p 8000:8000 ghcr.io/syrinemrf/mlops-cours-2026/scoring-api:2.1.28
 curl http://localhost:8000/metadata      # puis http://localhost:8000/docs
 ```
 

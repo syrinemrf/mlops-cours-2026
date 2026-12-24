@@ -7,8 +7,9 @@ Pilote : Syrine, avec assistance IA · 2026-12-18 · branche `lab/m7-monitoring`
 déclenché aucune dérive.
 
 **Périmètre.** Le test a eu lieu dans un namespace séparé, `scoring-m7`, avec l'image
-`scoring-api:2.2.0-m7` et le modèle v9. La production reste sur l'image 2.1.8, sans métriques,
-jusqu'à la fusion de cette PR.
+`scoring-api:2.2.0-m7` et le modèle v9. La production est restée sur l'image 2.1.8, sans métriques,
+jusqu'à la fusion de cette PR ; elle sert la 2.1.28 instrumentée depuis le 2026-12-24
+(canary 10 % puis promotion, modèle v9 inchangé).
 
 ## 1. Architecture déployée
 
