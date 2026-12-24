@@ -58,17 +58,19 @@ stages:
         - column: Gender
         - column: MaritalStatus
         source:
-          url: https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset
+          url: 
+            https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset
           license: ODbL-1.0 (database) + DbCL-1.0 (contents)
-          citation: IBM data scientists (fictional dataset), distributed by pavansubhasht
-            on Kaggle, version 1 (2017-03-31).
+          citation: IBM data scientists (fictional dataset), distributed by 
+            pavansubhasht on Kaggle, version 1 (2017-03-31).
           kaggle_ref: pavansubhasht/ibm-hr-analytics-attrition-dataset
           version: 1
           filename: WA_Fn-UseC_-HR-Employee-Attrition.csv
-          sha256: a5c31e38bd7fafc9bc333884eb181b06b41b8e5e488e8f7ccb27199fb3be7659
+          sha256: 
+            a5c31e38bd7fafc9bc333884eb181b06b41b8e5e488e8f7ccb27199fb3be7659
         target:
           column: Attrition
-          positive_class: 'Yes'
+          positive_class: Yes
     outs:
     - path: data/raw/dataset.csv
       hash: md5
@@ -143,7 +145,7 @@ stages:
           random_state: 42
         target:
           column: Attrition
-          positive_class: 'Yes'
+          positive_class: Yes
     outs:
     - path: data/processed/features.parquet
       hash: md5
@@ -182,8 +184,8 @@ stages:
       size: 10696
     - path: uv.lock
       hash: md5
-      md5: 9a37227d87999cc3d7c74e893ee539c6
-      size: 457694
+      md5: 85051fb73d8df57250f8990cd8eea455
+      size: 459508
     params:
       params.yaml:
         train:
@@ -234,21 +236,23 @@ stages:
         name: ibm-hr-attrition
         raw_path: data/raw/dataset.csv
         source:
-          url: https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset
+          url: 
+            https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset
           license: ODbL-1.0 (database) + DbCL-1.0 (contents)
-          citation: IBM data scientists (fictional dataset), distributed by pavansubhasht
-            on Kaggle, version 1 (2017-03-31).
+          citation: IBM data scientists (fictional dataset), distributed by 
+            pavansubhasht on Kaggle, version 1 (2017-03-31).
           kaggle_ref: pavansubhasht/ibm-hr-analytics-attrition-dataset
           version: 1
           filename: WA_Fn-UseC_-HR-Employee-Attrition.csv
-          sha256: a5c31e38bd7fafc9bc333884eb181b06b41b8e5e488e8f7ccb27199fb3be7659
+          sha256: 
+            a5c31e38bd7fafc9bc333884eb181b06b41b8e5e488e8f7ccb27199fb3be7659
         target:
           column: Attrition
-          positive_class: 'Yes'
+          positive_class: Yes
     outs:
     - path: models/model
       hash: md5
-      md5: 46cf394ffbe298bf1e653379449c8f8f.dir
+      md5: 09079b34c617352f24b65e777aa08eaa.dir
       size: 307071
       nfiles: 5
   evaluate:
@@ -260,7 +264,7 @@ stages:
       size: 66084
     - path: models/model
       hash: md5
-      md5: 46cf394ffbe298bf1e653379449c8f8f.dir
+      md5: 09079b34c617352f24b65e777aa08eaa.dir
       size: 307071
       nfiles: 5
     - path: src/dataset_config.py
@@ -277,8 +281,8 @@ stages:
       size: 10696
     - path: uv.lock
       hash: md5
-      md5: 9a37227d87999cc3d7c74e893ee539c6
-      size: 457694
+      md5: 85051fb73d8df57250f8990cd8eea455
+      size: 459508
     params:
       dataset.yaml:
         features:
@@ -319,7 +323,7 @@ stages:
             false_positive: 1
         target:
           column: Attrition
-          positive_class: 'Yes'
+          positive_class: Yes
     outs:
     - path: reports/metrics.json
       hash: md5
