@@ -8,8 +8,8 @@ resources:
   - ../../base
 images:
   - name: scoring-api
-    newName: ghcr.io/syrinemrf/mlops-cours-2026/scoring-api
-    newTag: "2.1.28"
+    newName: localhost:5001/scoring-api
+    newTag: "2.1.152"
 patches:
   - path: canary.yaml
   # Lab 8 : identité minimale de l'API. k8s/rbac-scoring.yaml doit être appliqué AVANT la
