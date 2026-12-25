@@ -48,6 +48,8 @@ for a, b in [
 ]:
     assert a in rules, a[:50]
     rules = rules.replace(a, b)
+# l'ancien protocole de _rules_old.tex est remplacé par celui de _body1.tex
+rules = rules.split("\\section{Protocol}")[0]
 body = rd("_body1.tex") + rd("_body2.tex")
 
 # ---- étape 1 : H5, H6 (boucle avec le défaut)

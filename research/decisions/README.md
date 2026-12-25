@@ -112,3 +112,19 @@ sur de nouvelles graines, et l'étude R sur données réelles. H5 et H6 de l'ét
   jour 14).
 - Sur la vraie promotion de v9, réévaluée sur le jeu de test d'origine (AUC 0,817 contre 0,837 pour v7, 36 erreurs contre
   35), toutes les portes comparatives, y compris G5, auraient refusé v9 ; l'écart reste dans le bruit.
+
+## Limites connues (relecture indépendante du 25/12/2026)
+
+- La règle de dérive R0 est appliquée ici aux 30 colonnes de caractéristiques ; la règle déployée teste aussi la
+  colonne cible (31 colonnes) et demande donc 4 colonnes en dérive au lieu de 3.
+- La porte CT réelle a évalué v9 et v7 sur les lignes mises de côté du lot dérivé, que ni l'un ni l'autre n'avait
+  vues : il n'y a pas de fuite dans le pipeline réel. Une version précédente de l'article le laissait entendre à tort.
+- La porte shadow (P5) n'évalue qu'un candidat à la fois : un candidat refusé occupe neuf mois, soit environ trois
+  candidats par run contre huit pour P4. La comparaison avec P4 n'est donc pas à armes égales.
+- Les gains de regret sont petits (0,08 à 0,13 point de coût) et la comparaison naïve (P2) a le meilleur regret.
+- Les hypothèses de l'étape 2 ont été écrites après les résultats de l'étape 1 ; H1, H2, H6, H6′ et H8 étaient
+  attendues par construction. Les tests informatifs sont H3, H4, H5′ et H7.
+- Réutilisation résiduelle dans la boucle corrigée : après une promotion, une politique déclenchée peut tester le
+  challenger suivant sur des lignes qui ont servi à choisir le champion (7 à 35 % de ces portes sous dérive de
+  covariables).
+- Pas de tests unitaires pour `research/decisions` (DeLong, portes) ; à ajouter.
