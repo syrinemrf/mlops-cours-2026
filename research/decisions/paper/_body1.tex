@@ -1,0 +1,96 @@
+\section{Protocol}\label{sec:protocol}
+The protocol was written and committed to the public repository before the runs it governs, in two stages (commits \texttt{8a43959} and \texttt{bd54f5e} for Stage~1, \texttt{a2af974} for Stage~2). It is not registered with a third party: the commit history is the only attestation.
+
+\paragraph{Ground truth.} Covariates are rows of the real data set, resampled with weights; outcomes are drawn as $y\sim\mathrm{Bernoulli}(p^\star(x))$ from a known probability with the observed prevalence. In \textbf{W-lr}, $p^\star$ is the pipeline's logistic regression fitted on all rows (the model is well specified); in \textbf{W-gbm}, a gradient-boosting model (the pipeline's model is misspecified). A \emph{covariate shift} reweights rows by $\exp(s\cdot\text{score})$ towards a younger, lower-paid workforce with more overtime; since these attributes carry risk, it also raises the prevalence. A \emph{concept shift} adds $s\cdot\text{score}'$ to the log-odds (overtime matters less, distance and years since promotion more), keeping the prevalence. True metrics are computed on a population of 60\,000 resampled rows with expected labels. The primary data set is IBM HR (SHA-256 checked); HR\_comma\_sep (11\,991 rows after removing duplicates) is an exploratory replication.
+
+\paragraph{Study A: gates.} A champion is trained on 1\,176 rows; a challenger on 1\,176 fresh rows under five scenarios: stationary (S0), concept shift $s=0.8$ where the challenger is truly better (S1), covariate shift $s=1$ (S2), a faulty join that permutes the covariates of 30\,\% of training rows (S3), and 50\,\% of departures not yet recorded (S4). A challenger is \emph{harmful} if its true AUC is lower by more than 0.01 or its true cost higher by more than 0.01 per profile, \emph{beneficial} if not harmful and better by these margins. Fresh test sets of 150 to 2\,400 rows are shared by both models; 1\,000 replications per world.
+\paragraph{Study B: drift.} Batches of 100, 294 or 1\,000 rows are drawn under no shift, covariate shifts of strength 0.5 and 1.0, and concept shifts of strength 0.5 and 1.0; 500 replications per world. Truth: the \emph{degradation} of the champion (true cost in the new world minus the old) and its \emph{retrainable regret} (true cost minus that of a model retrained on 1\,176 rows of the new world).
+\paragraph{Study C: A/B.} Bernoulli costs at the observed rate of the production model (36/294), daily traffic of 10, 50 or 200 profiles per arm.
+\paragraph{Study D: loop.} 24 months; each month 100 labelled rows arrive; trajectories: stationary (D0), abrupt concept shift at month 12 (D1), gradual concept shift (D2), gradual covariate shift (D3); each retraining is a faulty join with probability $\pi\in\{0, 0.2\}$; retraining uses the 1\,470 most recent rows. Policies: never retrain (P0); the pipeline's R0 with its training gate G0 (P1) or with its continuous-training gate G5 (P1ct); retraining every three months with G1 (P2); R1 or R3, then G3 (P3); every three months with G3 (P4). Outcomes: mean monthly regret (true cost of the deployed model minus the Bayes cost), retrainings, promotions, harmful promotions (relative to the replaced model) and bio-creep. 300 runs per cell.
+
+\paragraph{Stage 1 hypotheses.} Six hypotheses, each tested in W-lr and W-gbm on IBM HR (12 tests, Holm correction at 0.05): \textbf{H1} G0 promotes harmful challengers (S3, S4) with probability $>0.5$ at 294 rows; \textbf{H2} G3 does so with probability $<0.25$; \textbf{H3} G3 promotes the better challenger of S1 with probability $>0.75$; \textbf{H4} among batches of 294 rows with a true degradation of at least 0.02, R3 alarms more often than R0; \textbf{H5} with $\pi=0.2$, P3 has lower mean regret than P1; \textbf{H6} with $\pi=0.2$, P3 makes fewer harmful promotions than P1. Exact binomial, McNemar, paired $t$ and sign tests are used. A pilot with disjoint seeds checked run time and the true differences produced by each scenario. H1 and H2 were expected to hold by a wide margin (a floor of 0.70 cannot stop a model whose true AUC is 0.84); the informative tests are H3 to H6.
+
+\paragraph{Deviation in Stage 1.} The protocol took G0 as the pipeline's rule. While writing, we found that the continuous-training pipeline uses a second gate, G5. G5 and P1ct were added after the Stage~1 runs and are exploratory there; G5 is computed exactly from the stored outputs.
+
+\paragraph{Audit and Stage 2.} After Stage~1 we had the code and outputs audited independently. The audit confirmed the statistics of Studies A to C and found two defects in Study D. (i) At each retraining the window was split at random, so the gate's 294 test rows included rows on which the champion had been trained. The champion is favoured on such rows: in a stationary check the mean observed AUC difference was $-0.03$ instead of zero, which biases every paired gate against the challenger. (ii) The Bayes cost was not weighted by the month's population, which overstates the level of regret under covariate drift without changing differences between policies. Stage~2, specified before its runs, corrects the loop (\textbf{Study D2}): the test set of a gate is the 294 most recent rows of the window that the champion has not seen, the challenger is trained on the other 1\,176, the Bayes cost is weighted, and the bug draw is common to all policies. It adds \textbf{P5}, a \emph{shadow gate}: every three months a challenger is trained on the whole window and then compared with the champion on each new monthly cohort, unseen by both; it is promoted as soon as G3's conditions hold on the accumulated rows at level $0.05/6$ and dropped after six months. Four hypotheses are tested on fresh seeds in both worlds (8 tests, Holm at 0.05), with $\pi=0.2$ and trajectories pooled: \textbf{H5$'$} and \textbf{H6$'$} repeat H5 and H6 on the corrected loop; \textbf{H7} P4 has lower regret than never retraining; \textbf{H8} P4 makes fewer harmful promotions than P2. A pilot on disjoint seeds was used to verify the corrected loop and to fix the design of P5.
+
+\paragraph{Study R: real labels.} To remove the dependence on simulated outcomes, Stage~2 replays Study A on three real data sets, Bank Marketing~\cite{moro2014bank} (45\,211 rows; call duration removed), Default of Credit Card Clients~\cite{yeh2009default} (29\,965) and Adult~\cite{kohavi1996adult} (48\,790), with nothing simulated. In each of 500 replications the rows are permuted: 1\,176 train the champion, others the challenger, 2\,400 form nested test sets, and the remaining rows (more than 20\,000) give the true AUC and cost. Scenarios: stationary (R0), faulty join (R3), label loss (R4), and a challenger trained on four times more rows (R5), which is truly, if slightly, better. Study R, Study D2 on these data sets and all re-analyses of Stage~1 outputs are exploratory.
+
+\section{Results}\label{sec:results}
+
+\begin{table}[t]
+\centering
+\caption{Hypotheses fixed in advance (IBM HR; Holm correction within each stage). Probabilities are estimated at 294 test rows; regret differences are in points of cost per profile; harmful promotions are totals over 1\,200 runs. H5 and H6 were measured on the loop with the test-set defect and are superseded by H5$'$ and H6$'$.}\label{tab:hyp}
+\scriptsize\setlength\tabcolsep{3pt}
+\begin{tabular}{@{}lllrrcc@{}}
+\toprule
+H & Claim & World & Estimate & $n$ & $p_{\text{Holm}}$ & Confirmed \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Stage 1}}\\
+H1 & G0 promotes harmful ($>0.5$) & W-lr & 1.000 & 1\,948 & $<$0.001 & yes \\
+ & & W-gbm & 0.994 & 1\,934 & $<$0.001 & yes \\
+H2 & G3 promotes harmful ($<0.25$) & W-lr & 0.001 & 1\,948 & $<$0.001 & yes \\
+ & & W-gbm & 0.003 & 1\,934 & $<$0.001 & yes \\
+H3 & G3 promotes better ($>0.75$) & W-lr & 0.282 & 1\,000 & 1.000 & \textbf{no} \\
+ & & W-gbm & 0.097 & 1\,000 & 1.000 & \textbf{no} \\
+H4 & R3 more sensitive than R0 & W-lr & 0.324 vs 0.357 & 1\,432 & 1.000 & \textbf{no} \\
+ & & W-gbm & 0.331 vs 0.449 & 1\,138 & 1.000 & \textbf{no} \\
+H5 & regret P3 $<$ P1 (Stage-1 loop) & W-lr & %%H5lr%% & 1\,200 & $<$0.001 & yes \\
+ & & W-gbm & %%H5gbm%% & 1\,200 & $<$0.001 & yes \\
+H6 & harmful P3 $<$ P1 (Stage-1 loop) & W-lr & %%H6lr%% & 1\,200 & $<$0.001 & yes \\
+ & & W-gbm & %%H6gbm%% & 1\,200 & $<$0.001 & yes \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Stage 2 (corrected loop, fresh seeds)}}\\
+H5$'$ & regret P3 $<$ P1 & W-lr & $-0.08$ & 1\,200 & $<$0.001 & yes \\
+ & & W-gbm & $-0.06$ & 1\,200 & $<$0.001 & yes \\
+H6$'$ & harmful P3 $<$ P1 & W-lr & 5 vs 156 & 1\,200 & $<$0.001 & yes \\
+ & & W-gbm & 6 vs 188 & 1\,200 & $<$0.001 & yes \\
+H7 & regret P4 $<$ P0 (never retrain) & W-lr & $-0.13$ & 1\,200 & $<$0.001 & yes \\
+ & & W-gbm & $-0.08$ & 1\,200 & $<$0.001 & yes \\
+H8 & harmful P4 $<$ P2 & W-lr & 7 vs 210 & 1\,200 & $<$0.001 & yes \\
+ & & W-gbm & 8 vs 308 & 1\,200 & $<$0.001 & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:hyp} gives the confirmatory results: 16 of 20 tests are confirmed; H3 and H4 fail in both worlds.
+
+\subsection{Promotion gates with simulated outcomes}
+Fig.~\ref{fig:gates} shows the probability of promotion as a function of the test size. The training gate G0 promotes almost every challenger: 99--100\,\% of the harmful ones at every test size (H1), because a faulty join or missing labels lower the true AUC by about 0.03 (from 0.87 to 0.84 in W-lr, from 0.83 to 0.81 in W-gbm), far above the 0.70 floor. An absolute floor is a sanity check, not a comparison. The continuous-training gate G5 is much safer, but at 294 rows it still promotes 22.7\,\% of harmful challengers in W-lr (95\,\% interval 20.8--24.6) and 20.8\,\% in W-gbm (19.0--22.7), and 3--4\,\% at 2\,400 rows; the naive AUC comparison G1 promotes 12.6\,\% and 17.6\,\%. G5's cost comparison counts misclassifications on 294 rows, so two models that differ by one or two errors are separated by chance; ties, 7\,\% of comparisons, go to the challenger. In the stationary scenario G5 promotes 54--55\,\% of the retrained models and G1 51\,\%: here the decision is literally a coin flip, a churn of deployments without benefit. The paired gates G3 and G4 promote at most 0.6\,\% of harmful challengers at 294 rows (H2).
+
+The price is responsiveness (H3, rejected). When the challenger is truly better (S1, true AUC gain 0.022--0.032), G3 promotes it in 28\,\% of cases in W-lr and 10\,\% in W-gbm at 294 rows, and the superiority gate G4 in 40\,\% and 25\,\%; at 2\,400 rows G3 reaches 95\,\% and 55\,\%. This is the resolution limit of Sect.~\ref{sec:rules}, and H3 could have been predicted from it: at 294 rows no rule separates a gain of 0.03 from a loss of 0.03 with both error rates low. G5 accepts 79\,\% and 56\,\% of the better challengers: it is responsive because it is permissive.
+
+\paragraph{Margins.} G3's tight margins are a choice. Recomputed on the same replications, a margin of 0.02 on both conditions accepts 49\,\% (W-lr) and 26\,\% (W-gbm) of the S1 challengers at 294 rows and 1.1\,\% of the harmful ones; a margin of 0.03 accepts 69\,\% and 46\,\%, and 4\,\% of the harmful ones; dropping the cost condition gives 56\,\% and 36\,\%, and 2\,\%. Wider margins buy responsiveness at small sizes, but at 2\,400 rows a margin of 0.03 lets through 17--18\,\% of challengers that are harmful by our 0.01 definition: the margin must be the harm one is willing to accept, not a tuning knob.
+
+On HR\_comma\_sep the pattern is the same, with one aggravation: G0 promotes 98--99\,\% of the harmful challengers, G3 at most 0.3\,\%, and G5 27\,\% in W-lr but 61\,\% in W-gbm, at 294 rows and at 2\,400 alike, because harmful challengers there lose AUC while keeping their cost at the 0.5 threshold. A gate on one metric is blind to harm on the other.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figs/gates_vs_n.pdf}
+\caption{Probability of promoting the challenger against the test size (IBM HR, 1\,000 replications; 95\,\% intervals are at most $\pm0.03$). Left: harmful challengers (faulty join and missing labels, pooled). Right: truly better challengers (concept shift). Red: the pipeline's two gates (solid: training gate G0; dashed, hollow markers: continuous-training gate G5). Dotted line: the pipeline's 294 rows.}\label{fig:gates}
+\end{figure}
+
+\subsection{Promotion gates on real data}
+Fig.~\ref{fig:real} repeats the experiment with real labels. Three facts carry over, and one is new. First, the paired gates stay safe: at 294 rows G3 promotes %%RG3%% of the harmful challengers on Bank, Credit and Adult (813, 922 and 992 harmful challengers), and G4 at most %%RG4%%. Second, the point comparisons do not: G5 promotes %%RG5%% of them and G1 %%RG1%%. Third, responsiveness is again out of reach: a challenger trained on four times more data is accepted by G3 in 16\,\%, 11\,\% and 22\,\% of cases at 294 rows, and in 87\,\%, 67\,\% and 94\,\% at 2\,400.
+
+The new fact concerns the floor. On Adult, where the pipeline model reaches an AUC of 0.90, G0 behaves as on IBM HR and promotes every harmful challenger. On Bank and Credit the model's true AUC is 0.74 and 0.71, close to the floor, and the standard error of a test AUC at 294 rows is 0.03--0.04: G0 then promotes 58\,\% and 50\,\% of the harmful challengers and rejects 24\,\% and 36\,\% of the challengers of the stationary scenario. The same threshold is a rubber stamp on one data set and a coin flip on another; in neither case does it measure whether the new model is better. On these two data sets 12--21\,\% of stationary challengers are themselves ``harmful'' by the 0.01 margin, which is within the variance of training on 1\,176 rows: retraining on a sample of this size is a gamble even without any bug.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.97\linewidth]{figs/gates_real.pdf}
+\caption{Study R: promotion probability on three real data sets with real labels (500 replications, truth from more than 20\,000 held-out rows). Top: harmful challengers (faulty join and label loss, pooled). Bottom: challengers trained on four times more rows, with their mean true AUC gain.}\label{fig:real}
+\end{figure}
+
+\subsection{Drift alarms}
+Fig.~\ref{fig:drift} gives the alarm rates at 294 rows, with the retrainable regret of each scenario. Under no shift all rules are quiet (R0: 0\,\% at every batch size; R1: at most 0.4\,\%; R2 and R3: 2--6\,\% at 294 rows). Three findings stand out. First, \textbf{no unlabelled rule sees concept drift}: R0, R1 and R2 alarm in 0--5\,\% of batches of 294 rows under concept shifts, although these are the shifts that retraining repairs (regret up to 2.2 points in W-lr); by construction, $P(X)$ does not change. Second, \textbf{R0's power is not monotone in the batch size}: under the mild covariate shift it alarms in 27--33\,\% of batches of 100 rows, 3\,\% of batches of 294 and none of 1\,000. The PSI of a small batch is inflated by sampling noise, so the fixed 0.25 cut-off is crossed more easily when there is less evidence; more data make the rule blind to a shift it detected with less. R1, whose cut-off follows the sample size, detects that shift in 32--37\,\% of batches of 100 rows and 88--92\,\% from 294 rows on. Third, \textbf{covariate shift degrades the champion without calling for retraining} when the model is well specified: it raises the true cost by 2.3--4.9 points through the change of prevalence, while a retrained model would gain only 0.1--0.3 points in W-lr (0.4--0.9 in W-gbm); recalibration, not retraining, is the remedy for such shifts~\cite{lipton2018bbse}.
+
+H4 fails: among batches whose champion is degraded by at least 0.02, R3 is not more sensitive than R0, because most of these batches are large covariate shifts that R0 sees easily. But degradation is the wrong target, as the third finding shows. In an exploratory re-analysis with the retrainable regret as the target (at least 0.01), R3 alarms on 23\,\% of batches against 5\,\% for R0 in W-lr, and on 39\,\% against 57\,\% in W-gbm, where misspecification makes covariate shift repairable. Labelled monitoring is the only rule that sees concept drift, and at 294 rows it detects only 14--22\,\% of strong concept shifts.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figs/drift_rules.pdf}
+\caption{Alarm rate of each drift rule for batches of 294 rows (IBM HR, 500 replications). Above each group: the true retrainable regret, in points of cost per profile.}\label{fig:drift}
+\end{figure}
+
+\subsection{A/B tests}
+This study replays textbook results on the pipeline's design and is descriptive. With the fixed horizon (1\,875 profiles per arm for the observed cost rate), the type-I error is 5\,\% and the power at the minimum effect 0.76. Daily peeking with the same test raises the false-positive rate to 41\,\%, 31\,\% and 22\,\% for 10, 50 and 200 profiles per day and per arm when looks start on the first day, and to 31\,\% and 17\,\% for 10 and 50 per day when they start at the planned minimum of 14 days. The mixture SPRT keeps it at 1--2\,\% under continuous monitoring, at the cost of power (0.46--0.66 at the planned horizon). The real experiment of the companion project had only 147 profiles per arm: its power for the minimum effect was 12\,\%, so its ``no detectable difference'' is uninformative, as its report states.

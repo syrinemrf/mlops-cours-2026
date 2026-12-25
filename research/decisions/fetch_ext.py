@@ -16,7 +16,8 @@ for name, did in SETS.items():
         df = b.frame
         f = os.path.join(out, f"{name}.csv")
         df.to_csv(f, index=False, lineterminator="\n")
-        h = hashlib.sha256(open(f, "rb").read()).hexdigest()
+        with open(f, "rb") as fh:
+            h = hashlib.sha256(fh.read()).hexdigest()
         print(
             name,
             did,

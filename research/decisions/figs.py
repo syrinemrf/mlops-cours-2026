@@ -65,7 +65,7 @@ def grid(ax):
 # ---------------------------------------------------------------- 1. portes : promotion selon la
 # taille du test
 A = pd.read_csv(os.path.join(OUT, "analyse", "A_gates.csv"))
-fig, axes = plt.subplots(2, 2, figsize=(6.6, 4.8), sharex=True, sharey=True)
+fig, axes = plt.subplots(2, 2, figsize=(6.6, 4.1), sharex=True, sharey=True)
 for i, w in enumerate(["lr", "gbm"]):
     a = A[A.tag == f"ibm-{w}"]
     harm = (

@@ -305,7 +305,9 @@ def auto_dirs(data):
     sg = np.where(b >= 0, 1.0, -1.0)
     top, low = o[:3], o[-2:]
     return {
-        "cov": [(data.num[j], float(sg[j] * wt)) for j, wt in zip(top, (1.0, 0.7, 0.6))],
+        "cov": [
+            (data.num[j], float(sg[j] * wt)) for j, wt in zip(top, (1.0, 0.7, 0.6), strict=True)
+        ],
         "concept": [(data.num[top[0]], float(-sg[top[0]]))] + [(data.num[j], 0.8) for j in low],
     }
 
