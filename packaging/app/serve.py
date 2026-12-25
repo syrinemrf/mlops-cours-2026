@@ -71,35 +71,35 @@ for collector in (PROCESS_COLLECTOR, PLATFORM_COLLECTOR, GC_COLLECTOR):
     REGISTRY.register(collector)
 PREDICTIONS = Counter(
     "ml_predictions_total",
-    "Décisions rendues (outcome=1 : classe positive de dataset.yaml, ici un départ prédit)",
+    "Decisions served (outcome=1: positive class of dataset.yaml, here a predicted leaver)",
     ["model", "version", "outcome"],
     registry=REGISTRY,
 )
 LATENCY = Histogram(
     "ml_inference_latency_seconds",
-    "Durée de traitement d'une requête /predict (validation exclue)",
+    "Processing time of a /predict request (validation excluded)",
     buckets=[0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5],
     registry=REGISTRY,
 )
 SCORES = Histogram(
     "ml_prediction_score",
-    "Score servi : probabilité de la classe positive",
+    "Served score: probability of the positive class",
     buckets=[round(0.05 * i, 2) for i in range(1, 20)],  # 0.05, 0.10, ..., 0.95
     registry=REGISTRY,
 )
 GROUP_PREDICTIONS = Counter(
     "ml_predictions_by_group_total",
-    "Décisions par groupe d'un attribut sensible de dataset.yaml (équité, Lab 8)",
+    "Decisions per group of a sensitive attribute of dataset.yaml (fairness, Lab 8)",
     ["attribute", "group", "outcome"],
     registry=REGISTRY,
 )
 HTTP_REQUESTS = Counter(
     "http_requests_total",
-    "Requêtes HTTP par route (modèle de chemin) et code de réponse",
+    "HTTP requests per route (path template) and response code",
     ["method", "handler", "code"],
     registry=REGISTRY,
 )
-MODEL_INFO = Info("ml_model", "Modèle servi par cette instance de l'API", registry=REGISTRY)
+MODEL_INFO = Info("ml_model", "Model served by this instance of the API", registry=REGISTRY)
 MODEL_INFO.info(
     {
         "model": MODEL_NAME,
@@ -155,8 +155,22 @@ if not prediction_log.handlers:
 # --- Schéma d'entrée généré depuis dataset.yaml ---------------------------------------
 # strict : "12" (chaîne) est refusé pour une colonne numérique, 3 pour une catégorielle.
 # null est accepté : valeur manquante, imputée par le pipeline (médiane / mode).
-Numeric = Annotated[float | None, Field(strict=True, allow_inf_nan=False)]
-Categorical = Annotated[str | None, Field(strict=True, min_length=1)]
+Numeric = Annotated[
+    float | None,
+    Field(
+        strict=True,
+        allow_inf_nan=False,
+        description="Numeric feature. null = missing value, imputed by the pipeline.",
+    ),
+]
+Categorical = Annotated[
+    str | None,
+    Field(
+        strict=True,
+        min_length=1,
+        description="Categorical feature. null = missing value, imputed by the pipeline.",
+    ),
+]
 Instance = create_model(
     "Instance",
     __config__=ConfigDict(extra="forbid"),  # colonne inconnue = erreur 422
@@ -166,22 +180,45 @@ Instance = create_model(
 
 
 class PredictRequest(BaseModel):
-    instances: list[Instance] = Field(..., min_length=1, max_length=MAX_BATCH)
+    instances: list[Instance] = Field(
+        ...,
+        min_length=1,
+        max_length=MAX_BATCH,
+        description=f"Profiles to score, one object per profile (1 to {MAX_BATCH}).",
+    )
 
 
 class Prediction(BaseModel):
-    probability: float  # probabilité de la classe positive (target.positive_class)
-    prediction: int  # 1 si probability >= threshold, sinon 0
+    # probabilité de la classe positive (target.positive_class)
+    probability: float = Field(description="Probability of the positive class, 0 to 1.")
+    # 1 si probability >= threshold, sinon 0
+    prediction: int = Field(description="Decision: 1 if probability >= threshold, else 0.")
 
 
 class PredictResponse(BaseModel):
-    model_version: str
-    positive_class: str
-    threshold: float
-    predictions: list[Prediction]
+    model_version: str = Field(description="Registry version of the model that answered.")
+    positive_class: str = Field(description="Label of the positive class.")
+    threshold: float = Field(description="Decision threshold applied to the probability.")
+    predictions: list[Prediction] = Field(
+        description="One prediction per instance, in the order of the request."
+    )
 
 
-app = FastAPI(title=f"Scoring API — {cfg.name}", version=API_VERSION)
+app = FastAPI(
+    title=f"Scoring API: {cfg.name}",
+    version=API_VERSION,
+    description=(
+        f"Serves the ONNX export of the registered model `{MODEL_NAME}` "
+        f"(version {MODEL_VERSION}). The input schema is generated from `dataset.yaml`: "
+        f"{len(cfg.numeric)} numeric and {len(cfg.categorical)} categorical features, all "
+        "required, null accepted for a missing value. Prometheus metrics are exposed on "
+        "`GET /metrics`."
+    ),
+    openapi_tags=[
+        {"name": "Prediction", "description": "Score one or several profiles."},
+        {"name": "Service", "description": "Health, served model and version."},
+    ],
+)
 
 
 @app.middleware("http")
@@ -240,12 +277,25 @@ def observe(rows: list[dict[str, Any]], proba: np.ndarray, decisions: list[int])
             )
 
 
-@app.get("/health")
+@app.get(
+    "/health",
+    tags=["Service"],
+    summary="Health check",
+    description="Readiness and liveness probe: answers once the ONNX model is loaded.",
+)
 def health():
     return {"status": "ok", "model_loaded": True}
 
 
-@app.get("/metadata")
+@app.get(
+    "/metadata",
+    tags=["Service"],
+    summary="Served model and data contract",
+    description=(
+        "Dataset, target, positive class, decision threshold, expected features and "
+        "provenance of the served model (registry version, training run, ONNX checksum)."
+    ),
+)
 def get_metadata():
     return {
         "api_version": API_VERSION,
@@ -258,7 +308,12 @@ def get_metadata():
     }
 
 
-@app.get("/version")
+@app.get(
+    "/version",
+    tags=["Service"],
+    summary="API and model version",
+    description="Which image and which model version answered (canary, rollback, smoke tests).",
+)
 def version():
     # Lab 5 : quelle version a répondu ? (canary, rollback, tests de fumée du Lab 6)
     return {"version": API_VERSION, "model_version": MODEL_VERSION}
@@ -271,7 +326,17 @@ def metrics():
     return Response(generate_latest(REGISTRY), media_type=CONTENT_TYPE_LATEST)
 
 
-@app.post("/predict", response_model=PredictResponse)
+@app.post(
+    "/predict",
+    response_model=PredictResponse,
+    tags=["Prediction"],
+    summary="Score a batch of profiles",
+    description=(
+        "Returns, for each instance, the probability of the positive class and the decision "
+        "at the served threshold. An unknown column, a missing column or a wrong type is "
+        "rejected with HTTP 422."
+    ),
+)
 def predict(req: PredictRequest):
     with LATENCY.time():
         rows = [i.model_dump() for i in req.instances]

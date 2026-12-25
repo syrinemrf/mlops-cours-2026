@@ -1,11 +1,13 @@
 {
-  "title": "Test A/B — scoring",
+  "title": "A/B test: scoring",
   "uid": "ab-test",
   "schemaVersion": 41,
   "tags": [
     "mlops",
     "ab-test"
   ],
+  "description": "A/B test between two scoring models: exposure, ground truth, business cost and health per variant.",
+  "graphTooltip": 1,
   "refresh": "30s",
   "time": {
     "from": "now-1h",
@@ -15,300 +17,940 @@
     {
       "type": "stat",
       "id": 1,
-      "title": "Unités exposées",
-      "description": "Doit rester proche de la répartition prévue (50/50).",
+      "title": "Units exposed",
+      "description": "Profiles that received a first prediction, per variant. Must stay close to the planned 50/50 split; a strong imbalance (sample ratio mismatch) invalidates the test.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 8,
-        "w": 8,
+        "h": 5,
+        "w": 6,
         "x": 0,
         "y": 0
       },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (variant) (ab_predictions_total)",
+          "legendFormat": "{{variant}}",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "min": 0,
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "text"
-          }
+          "unit": "none",
+          "decimals": 0,
+          "min": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#257de0"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Variant A"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f47230"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Variant B"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
-          ]
+          ],
+          "fields": "",
+          "values": false
         },
-        "graphMode": "none"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (variant) (ab_predictions_total)",
-          "legendFormat": "{{variant}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        }
-      ]
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "vertical"
+      }
     },
     {
       "type": "stat",
       "id": 2,
-      "title": "Vérités terrain reçues",
-      "description": "",
+      "title": "Ground truths received",
+      "description": "Exposed profiles whose real outcome is known, per variant. Only these enter the cost comparison.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
+        "h": 5,
+        "w": 6,
+        "x": 6,
         "y": 0
       },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (variant) (ab_outcomes_total)",
+          "legendFormat": "{{variant}}",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "min": 0,
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "text"
-          }
+          "unit": "none",
+          "decimals": 0,
+          "min": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#257de0"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Variant A"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f47230"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Variant B"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
-          ]
+          ],
+          "fields": "",
+          "values": false
         },
-        "graphMode": "none"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (variant) (ab_outcomes_total)",
-          "legendFormat": "{{variant}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        }
-      ]
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "vertical"
+      }
     },
     {
       "type": "stat",
       "id": 3,
-      "title": "Coût métier moyen par profil",
-      "description": "Descriptif. La décision vient de /result, une seule fois, quand l'effectif est atteint.",
+      "title": "Mean business cost per profile",
+      "description": "Decision metric of the test: cost of missed leavers and false alerts divided by the profiles with a known outcome. Lower is better. Descriptive only: the verdict comes from /result, once, when the sample size is reached.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
+        "h": 5,
+        "w": 6,
+        "x": 12,
         "y": 0
       },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (variant) (ab_cost_total) / sum by (variant) (ab_outcomes_total)",
+          "legendFormat": "{{variant}}",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "min": 0,
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "text"
-          }
+          "unit": "none",
+          "decimals": 3,
+          "min": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#257de0"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Variant A"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f47230"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Variant B"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
-          ]
+          ],
+          "fields": "",
+          "values": false
         },
-        "graphMode": "none"
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "type": "stat",
+      "id": 8,
+      "title": "Share of predicted leavers",
+      "description": "Share of exposed profiles flagged as leavers (decision 1), per variant. A large gap means the two models do not behave alike, even at equal cost.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 0
       },
       "targets": [
         {
-          "refId": "A",
-          "expr": "sum by (variant) (ab_cost_total) / sum by (variant) (ab_outcomes_total)",
-          "legendFormat": "{{variant}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
+          },
+          "expr": "sum by (variant) (ab_predictions_total{outcome=\"1\"}) / sum by (variant) (ab_predictions_total)",
+          "legendFormat": "{{variant}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#257de0"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Variant A"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f47230"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Variant B"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "type": "barchart",
+      "id": 5,
+      "title": "Outcome breakdown per variant",
+      "description": "Profiles with a known outcome, by result: FN = missed leaver, FP = false alert, TN = correct stay, TP = leaver caught. FN and FP are the two costly errors.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (variant, result) (ab_outcomes_total)",
+          "legendFormat": "{{variant}} {{result}}",
+          "format": "table",
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "axisLabel": "Profiles"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#257de0"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Variant A"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f47230"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Variant B"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Outcome"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "fn": {
+                        "text": "FN: missed leaver",
+                        "index": 0
+                      },
+                      "fp": {
+                        "text": "FP: false alert",
+                        "index": 1
+                      },
+                      "tn": {
+                        "text": "TN: correct stay",
+                        "index": 2
+                      },
+                      "tp": {
+                        "text": "TP: leaver caught",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Outcome",
+        "orientation": "auto",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
+        "showValue": "always",
+        "stacking": "none",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0
+      },
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "variant",
+            "rowField": "result",
+            "valueField": "Value"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "result\\variant": "Outcome"
+            },
+            "indexByName": {
+              "result\\variant": 0,
+              "A": 1,
+              "B": 2
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Outcome",
+                "desc": false
+              }
+            ]
           }
         }
       ]
+    },
+    {
+      "type": "bargauge",
+      "id": 9,
+      "title": "Decision quality per variant",
+      "description": "Leavers caught: share of real leavers flagged (recall), higher is better. False alerts: share of real stayers flagged, lower is better. Computed per variant (A, B) on profiles with a known outcome.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by (variant) (ab_outcomes_total{variant=\"A\",result=\"tp\"}) or 0 * sum by (variant) (ab_outcomes_total{variant=\"A\"})) / sum by (variant) (ab_outcomes_total{variant=\"A\",result=~\"tp|fn\"})",
+          "legendFormat": "Leavers caught · A",
+          "instant": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by (variant) (ab_outcomes_total{variant=\"B\",result=\"tp\"}) or 0 * sum by (variant) (ab_outcomes_total{variant=\"B\"})) / sum by (variant) (ab_outcomes_total{variant=\"B\",result=~\"tp|fn\"})",
+          "legendFormat": "Leavers caught · B",
+          "instant": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by (variant) (ab_outcomes_total{variant=\"A\",result=\"fp\"}) or 0 * sum by (variant) (ab_outcomes_total{variant=\"A\"})) / sum by (variant) (ab_outcomes_total{variant=\"A\",result=~\"fp|tn\"})",
+          "legendFormat": "False alerts · A",
+          "instant": true,
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by (variant) (ab_outcomes_total{variant=\"B\",result=\"fp\"}) or 0 * sum by (variant) (ab_outcomes_total{variant=\"B\"})) / sum by (variant) (ab_outcomes_total{variant=\"B\",result=~\"fp|tn\"})",
+          "legendFormat": "False alerts · B",
+          "instant": true,
+          "refId": "D"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "min": 0,
+          "max": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ A$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#257de0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ B$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f47230"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "left",
+        "text": {
+          "titleSize": 15,
+          "valueSize": 24
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
     },
     {
       "type": "timeseries",
       "id": 4,
-      "title": "Part de départs prédits",
-      "description": "",
+      "title": "Share of predicted leavers over time",
+      "description": "Same ratio as above, as the exposure progresses. It should settle quickly; a late change points to a change of population or of model.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
+        "h": 7,
+        "w": 8,
         "x": 0,
-        "y": 8
+        "y": 14
       },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (variant) (ab_predictions_total{outcome=\"1\"}) / sum by (variant) (ab_predictions_total)",
+          "legendFormat": "{{variant}}",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "unit": "percentunit",
-          "min": 0
+          "decimals": 1,
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#257de0"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Variant A"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f47230"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Variant B"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
           "displayMode": "list",
-          "placement": "bottom"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (variant) (ab_predictions_total{outcome=\"1\"}) / sum by (variant) (ab_predictions_total)",
-          "legendFormat": "{{variant}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        }
-      ]
-    },
-    {
-      "type": "timeseries",
-      "id": 5,
-      "title": "Résultats par variante",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 8
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "min": 0
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
         },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
         }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (variant, result) (ab_outcomes_total)",
-          "legendFormat": "{{variant}} {{result}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        }
-      ]
+      }
     },
     {
       "type": "timeseries",
       "id": 6,
-      "title": "Latence P95 du modèle",
-      "description": "",
+      "title": "P95 model latency per variant",
+      "description": "95th percentile of the call from the router to each model over 5 min. A slower variant degrades the experience of its half of the users. Empty when no request arrived in the last 5 min.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 16
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 14
       },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (variant, le) (rate(ab_model_latency_seconds_bucket[5m])))",
+          "legendFormat": "{{variant}}",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "unit": "s",
-          "min": 0
+          "decimals": 1,
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#257de0"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Variant A"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f47230"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Variant B"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
           "displayMode": "list",
-          "placement": "bottom"
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
         }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (variant, le) (rate(ab_model_latency_seconds_bucket[5m])))",
-          "legendFormat": "{{variant}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        }
-      ]
+      }
     },
     {
       "type": "timeseries",
       "id": 7,
-      "title": "Appels en échec",
-      "description": "",
+      "title": "Failed calls (5 min)",
+      "description": "Calls to a model that failed or returned an invalid answer, per variant. There is no fallback to the other model: any value above 0 must be investigated.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 16
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 14
       },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (variant) (increase(ab_errors_total[5m]))",
+          "legendFormat": "{{variant}}",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "min": 0
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "axisSoftMax": 5
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#257de0"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Variant A"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f47230"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Variant B"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
           "displayMode": "list",
-          "placement": "bottom"
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
         }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (variant) (increase(ab_errors_total[5m]))",
-          "legendFormat": "{{variant}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        }
-      ]
+      }
     }
   ]
 }

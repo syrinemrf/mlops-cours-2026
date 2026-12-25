@@ -44,16 +44,16 @@ if not log.handlers:
 
 REGISTRY = CollectorRegistry()
 PREDICTIONS = Counter(
-    "ab_predictions", "Unités exposées, par variante", ["variant", "outcome"], registry=REGISTRY
+    "ab_predictions", "Units exposed, per variant", ["variant", "outcome"], registry=REGISTRY
 )
 OUTCOMES = Counter(
-    "ab_outcomes", "Vérités reçues, par variante et résultat", ["variant", "result"],
+    "ab_outcomes", "Ground truths received, per variant and result", ["variant", "result"],
     registry=REGISTRY,
 )  # fmt: skip
-COST = Counter("ab_cost", "Coût métier cumulé par variante", ["variant"], registry=REGISTRY)
-ERRORS = Counter("ab_errors", "Appels au modèle en échec", ["variant"], registry=REGISTRY)
+COST = Counter("ab_cost", "Cumulative business cost per variant", ["variant"], registry=REGISTRY)
+ERRORS = Counter("ab_errors", "Failed calls to the model", ["variant"], registry=REGISTRY)
 LATENCY = Histogram(
-    "ab_model_latency_seconds", "Durée de l'appel au modèle", ["variant"],
+    "ab_model_latency_seconds", "Duration of the call to the model", ["variant"],
     buckets=[0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5], registry=REGISTRY,
 )  # fmt: skip
 for _arm in ("A", "B"):  # séries présentes dès le départ : pas de trou dans les graphiques
@@ -77,13 +77,19 @@ for _variant, _label, _decision in store.joined(exp.name):
 
 
 class Request(BaseModel):
-    unit_id: str = Field(min_length=1, max_length=128)
-    instance: dict[str, Any]
+    unit_id: str = Field(
+        min_length=1,
+        max_length=128,
+        description="Stable identifier of the unit: it decides the variant. Stored hashed.",
+    )
+    instance: dict[str, Any] = Field(description="Profile to score, forwarded to the model.")
 
 
 class Outcome(BaseModel):
-    unit_id: str = Field(min_length=1, max_length=128)
-    label: int = Field(ge=0, le=1)
+    unit_id: str = Field(
+        min_length=1, max_length=128, description="Identifier used when the unit was exposed."
+    )
+    label: int = Field(ge=0, le=1, description="Ground truth: 1 = positive class, 0 otherwise.")
 
 
 def require_token(authorization: Annotated[str, Header()] = "") -> None:
@@ -92,15 +98,34 @@ def require_token(authorization: Annotated[str, Header()] = "") -> None:
         raise HTTPException(401, "jeton absent ou invalide")
 
 
-app = FastAPI(title=f"Test A/B — {exp.name}")
+app = FastAPI(
+    title=f"A/B test: {exp.name}",
+    description=(
+        "Assigns each unit to one of two models by hashing its identifier, logs the first "
+        "exposure, receives the ground truth later and applies the decision rule fixed "
+        "before the test."
+    ),
+    openapi_tags=[
+        {"name": "Experiment", "description": "Exposure, ground truth and conclusion."},
+        {"name": "Service", "description": "Health of the router."},
+    ],
+)
 
 
-@app.get("/health")
+@app.get("/health", tags=["Service"], summary="Health check")
 def health():
     return {"status": "ok", "experiment": exp.name}
 
 
-@app.post("/predict")
+@app.post(
+    "/predict",
+    tags=["Experiment"],
+    summary="Score a unit with its assigned variant",
+    description=(
+        "A unit always gets the same variant. No fallback to the other model on failure: "
+        "it would bias the comparison."
+    ),
+)
 def predict(req: Request):
     unit = pseudonym(exp, req.unit_id)
     # Une unité déjà vue garde sa variante, même si la part de B change en cours de route
@@ -142,7 +167,13 @@ def predict(req: Request):
     return {"variant": variant, "model_version": body["model_version"], **prediction}
 
 
-@app.post("/outcomes", dependencies=[Depends(require_token)])
+@app.post(
+    "/outcomes",
+    dependencies=[Depends(require_token)],
+    tags=["Experiment"],
+    summary="Record the ground truth of a unit",
+    description="Bearer token required. A repeated label is ignored.",
+)
 def outcomes(item: Outcome):
     try:
         known = store.record_outcome(exp.name, pseudonym(exp, item.unit_id), item.label)
@@ -155,7 +186,16 @@ def outcomes(item: Outcome):
     return {"recorded": True}
 
 
-@app.get("/result", dependencies=[Depends(require_token)])
+@app.get(
+    "/result",
+    dependencies=[Depends(require_token)],
+    tags=["Experiment"],
+    summary="Apply the decision rule",
+    description=(
+        "Bearer token required. Mean business cost per variant, bootstrap interval of the "
+        "difference B - A, required sample size, sample ratio check and verdict."
+    ),
+)
 def result():
     rows = store.joined(exp.name)
     costs = {
