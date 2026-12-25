@@ -108,3 +108,34 @@ Amendment 1 (second commit of this file, before any confirmatory run): after the
 ## 10. Deviations
 
 Any deviation from this protocol will be reported in the paper with its reason.
+
+## 11. Stage 2 (added after Stage 1 was complete and analysed; frozen before any Stage 2 confirmatory run)
+
+An independent audit of the code and outputs of Stage 1 found two defects in Study D and several limits of the evidence. Stage 2 corrects the defects and widens the evidence. Stage 1 results stay in the repository unchanged and are reported as such.
+
+**Defects found in Study D of Stage 1.**
+1. *Test rows seen by the champion.* At each retraining the 1,470-row window was split at random, so the 294 test rows of the gate contained rows on which the champion had been trained. The champion is favoured on such rows, which biases every paired gate against the challenger (in a stationary check, the mean observed AUC difference was about −0.03 instead of 0). The promotion counts, the regret of the gated policies and the bio-creep result of Stage 1 are affected.
+2. *Bayes cost.* The Bayes cost used to define regret was not weighted by the population of the month. Under covariate drift (D3) the level of regret was overstated by a constant; differences between policies and their tests are unaffected.
+Also: the retraining seed contained the policy name, so the split and the bug draw differed across policies (only the data stream was common).
+
+**Study D2: corrected loop** (`loop2.py`). Same worlds, trajectories, cohorts, window, rules and gates as Study D, with these changes:
+- the test set of a gate is the 294 most recent rows of the window that the champion has not been trained on; the challenger is trained on the remaining 1,176 rows of the window;
+- the Bayes cost is weighted by the month's population;
+- the bug draw (faulty join, probability π) is common to all policies for a given run and month;
+- policies: P0, P1 (R0 + G0), P1ct (R0 + G5), P2 (every 3 months + G1), P3 (R1 or R3, then G3), P4 (every 3 months + G3), and **P5 (shadow gate)**: every 3 months, if no candidate is pending, a challenger is trained on the whole window (1,470 rows, no test split); each following month the new labelled cohort, unseen by both models, is added to the comparison rows; the challenger is promoted as soon as G3's conditions hold on the accumulated rows at level 0.05/6 (Bonferroni over at most 6 looks) and dropped after 6 looks;
+- fresh seeds (prefix `D2`), 300 runs per (world, trajectory) with π = 0.2 and 100 runs with π = 0, on IBM HR.
+
+**Stage 2 confirmatory hypotheses** (IBM HR, π = 0.2, trajectories pooled, each in W-lr and W-gbm: 8 tests, Holm at 0.05, a family separate from Stage 1):
+- **H5′** mean regret of P3 < P1 (one-sided paired t-test over runs);
+- **H6′** harmful promotions per run of P3 < P1 (one-sided exact sign test);
+- **H7** mean regret of P4 < P0: with a clean test set, scheduled retraining behind the paired gate beats never retraining (one-sided paired t-test);
+- **H8** harmful promotions per run of P4 < P2: same schedule, paired gate against naive gate (one-sided exact sign test).
+Everything else in Stage 2 is exploratory, including P1ct, P5, per-trajectory results and all analyses below.
+
+**Study R: gates on real data with real labels** (`simsR.py`, exploratory). Data: Bank Marketing (OpenML 1461; call duration dropped), Default of Credit Card Clients (OpenML 42477), Adult (OpenML 1590; fnlwgt and education dropped), exact duplicates removed, SHA-256 checked. No outcome is simulated. Per replication the rows are permuted: 1,176 train the champion, other rows the challenger, 2,400 are nested test sets (150 to 2,400) and all remaining rows (more than 20,000) give the true AUC and cost. Scenarios: R0 stationary; R3 faulty join (30 %); R4 loss of 50 % of positives; R5 challenger trained on four times more rows. Same gates and truth definitions as Study A; 500 replications per data set.
+
+**Study D2 on other data** (exploratory): the corrected loop in the W-gbm world built on each of the three data sets above (100 runs per trajectory, π = 0.2). Shift directions are set by a fixed rule (`core.auto_dirs`): covariate shift towards higher risk along the three numeric columns with the largest coefficients of the pipeline model; concept shift removes the effect of the strongest column and gives one to the two weakest.
+
+**Re-analyses of Stage 1 outputs** (exploratory): Study A is rerun with the same seeds to store the standard error of the paired cost difference (all Stage 1 columns must be reproduced exactly); from it, G3 is recomputed with margins 0.01, 0.02 and 0.03 and without its cost condition. H4 is re-examined with the retrainable regret, instead of the degradation, as the target. Intervals are added to all reported proportions. Study C is re-run with peeking starting at day 14.
+
+**Pilot.** Seeds 90000+ (disjoint from all confirmatory seeds) were used to check run times, to verify the corrected loop and to fix the design of P5 (6 looks rather than 3); policy outcomes of this pilot were examined, on W-lr only, 30 to 40 runs per trajectory. For Study R the pilot checked only the true differences produced by each scenario.

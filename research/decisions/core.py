@@ -29,7 +29,53 @@ IBM = os.environ.get(
     "XP_IBM", os.path.join(HERE, "..", "..", "data", "raw", "dataset.csv")
 )  # jeu du pipeline (DVC)
 COMMA = os.environ.get("XP_COMMA", os.path.join(HERE, "data", "HR_comma_sep.csv"))
-SHA = {"ibm": "a5c31e38bd7fafc9bc333884eb181b06b41b8e5e488e8f7ccb27199fb3be7659"}
+EXT_DIR = os.environ.get("XP_EXT", os.path.join(HERE, "data_ext"))
+SHA = {
+    "ibm": "a5c31e38bd7fafc9bc333884eb181b06b41b8e5e488e8f7ccb27199fb3be7659",
+    "german": "38b6dbf6fb4b0311a3ffc005730f42623128591fb36473ab3c22d270c0467632",
+    "bank": "2d4130e3009a6550168a83d2c9c55cfed05b1ecedb8f8814e276fe23a8bebbc0",
+    "taiwan": "952104664a60b6bb1a5bfc27de44de12c13d55cd9e43ce81d8ea0616bf884be8",
+    "adult": "8f970e20c9991979ec0a9ccb65ce97543d678709a2c6f8ef23f7fb32f40adddc",
+}
+# jeux réels de la réplication externe (OpenML, fetch_ext.py) : cible, modalité positive,
+# colonnes numériques, colonnes écartées ; les autres colonnes sont catégorielles
+EXT = {
+    "german": {
+        "target": "class",
+        "pos": "bad",
+        "num": [
+            "duration",
+            "credit_amount",
+            "installment_commitment",
+            "residence_since",
+            "age",
+            "existing_credits",
+            "num_dependents",
+        ],
+        "drop": [],
+    },
+    # V12 (durée de l'appel) n'est connue qu'après l'appel : écartée, comme le recommande la
+    # notice UCI
+    "bank": {
+        "target": "Class",
+        "pos": "2",
+        "num": ["V1", "V6", "V10", "V13", "V14", "V15"],
+        "drop": ["V12"],
+    },
+    "taiwan": {
+        "target": "y",
+        "pos": "1",
+        "num": ["x1"] + [f"x{i}" for i in range(5, 24)],
+        "drop": [],
+    },
+    # fnlwgt est un poids de sondage ; education double education-num
+    "adult": {
+        "target": "class",
+        "pos": ">50K",
+        "num": ["age", "education-num", "capital-gain", "capital-loss", "hours-per-week"],
+        "drop": ["fnlwgt", "education"],
+    },
+}
 
 # contrat dataset.yaml du pipeline MLOps (27 prédicteurs ; Age, Gender, MaritalStatus exclus des
 # prédicteurs)
@@ -100,6 +146,18 @@ class Data:
             self.y = df["left"].astype(int).values
             num, cat = COMMA_NUM, COMMA_CAT
             self.drift_num, self.drift_cat = COMMA_NUM, COMMA_CAT
+        elif name in EXT:
+            spec = EXT[name]
+            path = os.path.join(EXT_DIR, f"{name}.csv")
+            with open(path, "rb") as fh:
+                if hashlib.sha256(fh.read()).hexdigest() != SHA[name]:
+                    raise ValueError(f"jeu {name} inattendu : relancer fetch_ext.py")
+            df = pd.read_csv(path).drop_duplicates().reset_index(drop=True)
+            self.y = (df[spec["target"]].astype(str) == spec["pos"]).astype(int).values
+            num = spec["num"]
+            cat = [c for c in df.columns if c not in num + spec["drop"] + [spec["target"]]]
+            df[cat] = df[cat].fillna("missing")
+            self.drift_num, self.drift_cat = num, cat
         else:
             raise ValueError(name)
         self.df = df
@@ -234,7 +292,27 @@ SHIFT_DIR = {
 }
 
 
+def auto_dirs(data):
+    """Directions des changements pour un jeu sans direction choisie à la main (règle fixée
+    avant tout calcul sur ces jeux) : on ajuste la régression du pipeline sur tout le jeu et on
+    classe les colonnes numériques par |coefficient|. Population : vers plus de risque le long
+    des trois colonnes les plus influentes (poids 1 ; 0,7 ; 0,6). Concept : la colonne la plus
+    influente perd son effet (poids -1 dans son sens) et les deux moins influentes en gagnent
+    (poids 0,8)."""
+    m = PipelineLR().fit(data.Xnum, data.Xcat, data.y)
+    b = m.m.coef_[0][: len(data.num)]
+    o = np.argsort(-np.abs(b), kind="mergesort")
+    sg = np.where(b >= 0, 1.0, -1.0)
+    top, low = o[:3], o[-2:]
+    return {
+        "cov": [(data.num[j], float(sg[j] * wt)) for j, wt in zip(top, (1.0, 0.7, 0.6))],
+        "concept": [(data.num[top[0]], float(-sg[top[0]]))] + [(data.num[j], 0.8) for j in low],
+    }
+
+
 def _score(data, which):
+    if data.name not in SHIFT_DIR:
+        SHIFT_DIR[data.name] = auto_dirs(data)
     s = sum(c * _zcol(data, f) for f, c in SHIFT_DIR[data.name][which])
     return (s - s.mean()) / s.std()
 
@@ -386,7 +464,14 @@ def gates(y, s_champ, s_chal, t=0.5, threshold=0.70):
         "G3_noninf": bool(g0 and ni_auc and ni_cost),
         "G4_super": bool(g0 and (d - z * se > 0)),
         "G5_ct": bool(g0 and c2.sum() <= c1.sum()),
-    }, {"auc_champ": a1, "auc_chal": a2, "dauc": d, "se": se, "dcost": float(dc.mean())}
+    }, {
+        "auc_champ": a1,
+        "auc_chal": a2,
+        "dauc": d,
+        "se": se,
+        "dcost": float(dc.mean()),
+        "se_cost": float(sc),
+    }
 
 
 # ---------------------------------------------------------------- dérive
