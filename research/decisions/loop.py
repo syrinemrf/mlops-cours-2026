@@ -16,6 +16,9 @@ from sims import N_TR, seed, train
 
 MONTHS, COHORT, WINDOW = 24, 100, 1470
 POLICIES = ["P0_never", "P1_current", "P2_periodic_naive", "P3_proposed", "P4_periodic_noninf"]
+# ajoutée après les calculs de confirmation (exploratoire) : la politique réelle du pipeline de
+# ré-entraînement continu, R0 puis la porte G5_ct (pipelines/ct_pipeline.py)
+EXTRA = ["P1_ct"]
 
 
 def trajectory(W0, traj):
@@ -37,7 +40,7 @@ class State:
         self.model, self.tr_idx, self.te_idx, self.te_y = model, tr_idx, te_idx, te_y
 
 
-def run_one(d, W0, worlds, truths, bayes, T0, pi, r, tag):
+def run_one(d, W0, worlds, truths, bayes, T0, pi, r, tag, policies=POLICIES):
     rng = np.random.default_rng(seed("D", tag, "stream", r))
     idx0, y0 = W0.sample(WINDOW, rng)
     perm = rng.permutation(WINDOW)
@@ -48,13 +51,13 @@ def run_one(d, W0, worlds, truths, bayes, T0, pi, r, tag):
     pool_y = [y0] + [cy for _, cy in cohorts]
     init = T0.metrics(champ0)
     out = []
-    for pol in POLICIES:
+    for pol in policies:
         st = State(champ0, idx0[tr], idx0[te], y0[te])
         regrets, n_re, n_pro, n_harm = [], 0, 0, 0
         for t in range(MONTHS):
             ci, cy = cohorts[t]
             retrain = False
-            if pol == "P1_current":
+            if pol in ("P1_current", "P1_ct"):
                 retrain = c.drift_rules(c.drift_columns(d, st.tr_idx, ci), len(st.tr_idx), COHORT)[
                     "R0"
                 ]
@@ -79,9 +82,11 @@ def run_one(d, W0, worlds, truths, bayes, T0, pi, r, tag):
                 chal = train(d, tri, wy[ntr])
                 yte, ite = wy[nte], wi[nte]
                 g, _ = c.gates(yte, st.model.s_all[ite], chal.s_all[ite])
-                key = {"P1_current": "G0_abs", "P2_periodic_naive": "G1_naive"}.get(
-                    pol, "G3_noninf"
-                )
+                key = {
+                    "P1_current": "G0_abs",
+                    "P2_periodic_naive": "G1_naive",
+                    "P1_ct": "G5_ct",
+                }.get(pol, "G3_noninf")
                 if g[key]:
                     n_pro += 1
                     a = truths[t].metrics(st.model)
@@ -118,6 +123,7 @@ if __name__ == "__main__":
     ap.add_argument("--reps", type=int, default=5)
     ap.add_argument("--start", type=int, default=0)
     ap.add_argument("--out", default="out")
+    ap.add_argument("--extra", action="store_true", help="politique exploratoire P1_ct seule")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     d = c.Data(a.data)
@@ -131,7 +137,11 @@ if __name__ == "__main__":
     t0 = time.time()
     rows = []
     for r in range(a.start, a.start + a.reps):
-        rows += run_one(d, W0, worlds, truths, bayes, T0, a.pi, r, tag)
-    f = os.path.join(a.out, f"D_{tag}_pi{a.pi:g}_{a.start:05d}_{a.reps}.csv")
+        rows += run_one(
+            d, W0, worlds, truths, bayes, T0, a.pi, r, tag, EXTRA if a.extra else POLICIES
+        )
+    f = os.path.join(
+        a.out, f"{'Dct' if a.extra else 'D'}_{tag}_pi{a.pi:g}_{a.start:05d}_{a.reps}.csv"
+    )
     pd.DataFrame(rows).to_csv(f, index=False)
     print(f, len(rows), f"{time.time() - t0:.1f}s", flush=True)

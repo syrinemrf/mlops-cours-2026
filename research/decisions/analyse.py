@@ -25,7 +25,11 @@ def load(prefix):
 
 
 A, B, D = load("A"), load("B"), load("D")
-G = ["G0_abs", "G1_naive", "G2_margin", "G3_noninf", "G4_super"]
+G = ["G0_abs", "G1_naive", "G2_margin", "G3_noninf", "G4_super", "G5_ct"]
+# G5_ct (porte du pipeline CT), ajoutée après les calculs de confirmation (exploratoire) :
+# elle se déduit exactement des sorties : G0 et différence de coût observée <= 0.
+if "G5_ct" not in A:
+    A["G5_ct"] = A.G0_abs & (A.dcost <= 1e-12)
 
 
 def holm(p):
@@ -166,7 +170,8 @@ for (tag, scen, n), g in B.groupby(["tag", "scen", "n_batch"]):
     rowsB.append(r)
 pd.DataFrame(rowsB).to_csv(os.path.join(AN, "B_drift.csv"), index=False)
 
-# ---- exploratoire : boucle
+# ---- exploratoire : boucle (avec la politique P1_ct, lancée après les calculs de confirmation)
+D = pd.concat([D, load("Dct")], ignore_index=True)
 cols = ["regret", "regret_last6", "retrains", "promotions", "harmful", "creep_auc", "creep_cost"]
 Dg = D.groupby(["tag", "pi", "policy"])[cols].mean().reset_index()
 Dse = D.groupby(["tag", "pi", "policy"])["regret"].sem().reset_index(name="regret_se")

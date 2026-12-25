@@ -5,7 +5,7 @@ se trompent-ils sur de petites données tabulaires, et des règles calibrées fo
 sur toute la boucle de ré-entraînement continu ?
 
 Article : `paper/main.pdf` (« Coin Flips in the Loop? Statistical Reliability of Automated Promotion, Drift and A/B
-Decisions in MLOps on Small Tabular Data », format LNCS, 12 pages).
+Decisions in MLOps on Small Tabular Data », format LNCS, 13 pages).
 
 ## Contenu
 
@@ -20,7 +20,7 @@ Decisions in MLOps on Small Tabular Data », format LNCS, 12 pages).
 | `case.py` | Étude de cas : les portes appliquées à la vraie promotion de v9 contre v7 |
 | `analyse.py` | Tests H1 à H6 (Holm sur 12 tests) et tableaux exploratoires |
 | `figs.py` | Figures (palette vérifiée avec le validateur dataviz) |
-| `wave.py` | Exécution par vagues des lots de `jobs2.txt` |
+| `wave.py`, `wave3.py` | Exécution par vagues des lots (`jobs2.txt` ; politique P1_ct) |
 | `out/` | Sorties brutes compressées (une ligne par réplication) et `out/analyse/` |
 | `data/HR_comma_sep.csv` | Jeu de réplication (Kaggle `giripujar/hr-analytics`, CC0) |
 
@@ -47,14 +47,26 @@ python figs.py out figs
 python research/decisions/case.py research/decisions/out
 ```
 
+## Écart au protocole
+
+Le protocole prend pour règle du pipeline la porte d'entraînement G0 (`src/promote.py` : AUC ≥ 0,70). Le pipeline de
+ré-entraînement continu (`pipelines/ct_pipeline.py`) utilise une seconde porte, G5 : G0 et un coût métier du
+challenger qui ne dépasse pas celui du champion sur les mêmes lignes. G5 et la politique P1_ct (R0 puis G5) ont été
+ajoutées après les calculs de confirmation ; elles sont exploratoires. G5 se calcule exactement à partir des sorties
+de l'étude A. P1_ct a tourné sur les mêmes flux et les mêmes graines (`loop.py --extra`, sorties `out/Dct_*`).
+
 ## Résultats principaux
 
 - 8 hypothèses préenregistrées sur 12 sont confirmées.
-- La porte actuelle (AUC ≥ 0,70) promeut 99 à 100 % des challengers défectueux. La porte appariée de non-infériorité
-  en promeut moins de 0,5 %.
+- À 294 lignes de test, la porte d'entraînement (AUC ≥ 0,70) promeut 99 à 100 % des challengers défectueux. La porte CT
+  (même plancher et coût non supérieur) en promeut encore 22 à 23 %, et la porte appariée de non-infériorité moins de
+  0,5 %.
+- Sur 24 mois avec bugs, la politique calibrée fait 0,002 promotion nuisible par run, contre 0,03 à 0,04 pour la
+  politique CT réelle et 0,13 pour la porte d'entraînement seule ; les regrets sont proches.
 - Avec 294 lignes de test, aucune porte n'est à la fois sûre et réactive. La porte sûre n'accepte que 10 à 28 % des
   modèles vraiment meilleurs (H3 rejetée).
 - Les règles de dérive sans étiquettes ne voient jamais la dérive de concept. Le seuil fixe du PSI réagit au bruit des
   petits lots.
 - Regarder un test A/B chaque jour fait passer le taux de faux positifs de 5 % à 21–41 %.
-- Sur la vraie promotion de v9 (AUC 0,817 contre 0,837 pour v7), la porte appariée aurait refusé la promotion.
+- Sur la vraie promotion de v9, réévaluée sur le jeu de test d'origine (AUC 0,817 contre 0,837 pour v7, 36 erreurs contre
+  35), toutes les portes comparatives, y compris G5, auraient refusé v9 ; l'écart reste dans le bruit.

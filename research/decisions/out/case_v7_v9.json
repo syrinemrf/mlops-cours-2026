@@ -18,7 +18,8 @@
       "G1_naive": false,
       "G2_margin": false,
       "G3_noninf": false,
-      "G4_super": false
+      "G4_super": false,
+      "G5_ct": false
     }
   },
   "drifted_batch": {
@@ -40,7 +41,8 @@
       "G1_naive": true,
       "G2_margin": false,
       "G3_noninf": true,
-      "G4_super": false
+      "G4_super": false,
+      "G5_ct": true
     }
   }
 }

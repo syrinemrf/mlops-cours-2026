@@ -43,11 +43,18 @@ plt.rcParams.update(
     }
 )
 GATE = {
-    "G0_abs": ("G0 current: AUC ≥ 0.70", RED, "o", "-"),
+    "G0_abs": ("G0 training gate: AUC ≥ 0.70", RED, "o", "-"),
+    "G5_ct": ("G5 CT gate: G0 + cost not higher", RED, "o", "--"),
     "G1_naive": ("G1 naive: AUC higher", AMBER, "^", "--"),
     "G4_super": ("G4 superiority (DeLong)", TEAL, "s", "-."),
     "G3_noninf": ("G3 non-inferiority", BLUE, "D", "-"),
 }
+
+
+HOLLOW = {
+    "G5_ct",
+    "P1_ct",
+}  # règles réelles du pipeline CT : même teinte que la règle actuelle, creuses
 
 
 def grid(ax):
@@ -58,7 +65,7 @@ def grid(ax):
 # ---------------------------------------------------------------- 1. portes : promotion selon la
 # taille du test
 A = pd.read_csv(os.path.join(OUT, "analyse", "A_gates.csv"))
-fig, axes = plt.subplots(2, 2, figsize=(6.6, 4.4), sharex=True, sharey=True)
+fig, axes = plt.subplots(2, 2, figsize=(6.6, 4.8), sharex=True, sharey=True)
 for i, w in enumerate(["lr", "gbm"]):
     a = A[A.tag == f"ibm-{w}"]
     harm = (
@@ -75,7 +82,17 @@ for i, w in enumerate(["lr", "gbm"]):
     ):
         ax = axes[i, j]
         for g, (lab, colr, mk, ls) in GATE.items():
-            ax.plot(df.index, df[g + col], color=colr, marker=mk, ms=4, lw=1.4, ls=ls, label=lab)
+            ax.plot(
+                df.index,
+                df[g + col],
+                color=colr,
+                marker=mk,
+                ms=4,
+                lw=1.4,
+                ls=ls,
+                label=lab,
+                mfc="white" if g in HOLLOW else colr,
+            )
         ax.axvline(294, color=GREY, lw=0.8, ls=":")
         ax.set_xscale("log")
         ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
@@ -88,10 +105,9 @@ for i, w in enumerate(["lr", "gbm"]):
             ax.set_ylabel("promotion probability")
         if i == 1:
             ax.set_xlabel("test rows (dotted: the pipeline's 294)")
-axes[0, 1].legend(
-    loc="lower right", frameon=True, facecolor="white", edgecolor="none", framealpha=0.9
-)
-fig.tight_layout()
+handles, labels = axes[0, 1].get_legend_handles_labels()
+fig.legend(handles, labels, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.005))
+fig.tight_layout(rect=(0, 0.09, 1, 1))
 fig.savefig(os.path.join(FIG, "gates_vs_n.pdf"))
 plt.close(fig)
 
@@ -161,7 +177,8 @@ plt.close(fig)
 D = pd.read_csv(os.path.join(OUT, "analyse", "D_loop.csv"))
 POL = {
     "P0_never": ("P0 never", GREY, "x"),
-    "P1_current": ("P1 current", RED, "o"),
+    "P1_current": ("P1 R0 + G0", RED, "o"),
+    "P1_ct": ("P1ct R0 + G5 (real CT)", RED, "o"),
     "P2_periodic_naive": ("P2 periodic + naive", AMBER, "^"),
     "P3_proposed": ("P3 proposed", BLUE, "D"),
     "P4_periodic_noninf": ("P4 periodic + G3", TEAL, "s"),
@@ -188,6 +205,7 @@ for i, w in enumerate(["lr", "gbm"]):
                 lw=0.8,
                 capsize=1.5,
                 label=lab,
+                mfc="white" if p in HOLLOW else colr,
             )
         ax.set_title(f"W-{w}, {tl}", fontsize=7.2)
         grid(ax)
@@ -201,12 +219,12 @@ fig.legend(
     handles,
     labels,
     loc="lower center",
-    ncol=5,
+    ncol=3,
     frameon=False,
     fontsize=7,
     bbox_to_anchor=(0.5, -0.01),
 )
-fig.tight_layout(rect=(0, 0.06, 1, 1))
+fig.tight_layout(rect=(0, 0.1, 1, 1))
 fig.savefig(os.path.join(FIG, "loop_tradeoff.pdf"))
 plt.close(fig)
 

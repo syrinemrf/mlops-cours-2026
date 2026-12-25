@@ -364,7 +364,11 @@ def gates(y, s_champ, s_chal, t=0.5, threshold=0.70):
     G3_noninf: proposée : G0 et non-infériorité appariée unilatérale à 5 % sur l'AUC (marge 0,01,
     DeLong)
                et sur le coût métier par profil (marge 0,01, test t apparié) ;
-    G4_super : proposée, plus stricte : G0 et supériorité appariée sur l'AUC (DeLong, p < 0,05).
+    G4_super : proposée, plus stricte : G0 et supériorité appariée sur l'AUC (DeLong, p < 0,05) ;
+    G5_ct    : porte du pipeline de ré-entraînement continu (pipelines/ct_pipeline.py,
+               promotion_gate, max_cost_increase = 0) : G0 et coût métier du challenger
+               <= celui du champion sur les mêmes lignes (comparaison ponctuelle, sans test).
+               Ajoutée après les calculs de confirmation (exploratoire, voir README).
     """
     a1, a2, d, se = delong_paired(y, s_champ, s_chal)
     c1 = np.where(s_champ >= t, 1 - y, y)
@@ -381,6 +385,7 @@ def gates(y, s_champ, s_chal, t=0.5, threshold=0.70):
         "G2_margin": a2 >= a1 + MARGIN,
         "G3_noninf": bool(g0 and ni_auc and ni_cost),
         "G4_super": bool(g0 and (d - z * se > 0)),
+        "G5_ct": bool(g0 and c2.sum() <= c1.sum()),
     }, {"auc_champ": a1, "auc_chal": a2, "dauc": d, "se": se, "dcost": float(dc.mean())}
 
 
