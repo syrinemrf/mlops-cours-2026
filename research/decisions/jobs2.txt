@@ -1,0 +1,45 @@
+loop.py --data ibm --world lr --traj D1 --pi 0.2 --reps 100 --start 0 --out out
+loop.py --data ibm --world lr --traj D1 --pi 0.2 --reps 100 --start 100 --out out
+loop.py --data ibm --world lr --traj D1 --pi 0.2 --reps 100 --start 200 --out out
+loop.py --data ibm --world lr --traj D2 --pi 0 --reps 100 --start 0 --out out
+loop.py --data ibm --world lr --traj D2 --pi 0 --reps 100 --start 100 --out out
+loop.py --data ibm --world lr --traj D2 --pi 0 --reps 100 --start 200 --out out
+loop.py --data ibm --world lr --traj D2 --pi 0.2 --reps 100 --start 0 --out out
+loop.py --data ibm --world lr --traj D2 --pi 0.2 --reps 100 --start 100 --out out
+loop.py --data ibm --world lr --traj D2 --pi 0.2 --reps 100 --start 200 --out out
+loop.py --data ibm --world lr --traj D3 --pi 0 --reps 100 --start 0 --out out
+loop.py --data ibm --world lr --traj D3 --pi 0 --reps 100 --start 100 --out out
+loop.py --data ibm --world lr --traj D3 --pi 0 --reps 100 --start 200 --out out
+loop.py --data ibm --world lr --traj D3 --pi 0.2 --reps 100 --start 0 --out out
+loop.py --data ibm --world lr --traj D3 --pi 0.2 --reps 100 --start 100 --out out
+loop.py --data ibm --world lr --traj D3 --pi 0.2 --reps 100 --start 200 --out out
+sims.py A --data ibm --world gbm --reps 500 --start 0 --out out
+sims.py A --data ibm --world gbm --reps 500 --start 500 --out out
+sims.py A --data comma --world gbm --reps 500 --start 0 --out out
+sims.py B --data ibm --world gbm --reps 250 --start 0 --out out
+sims.py B --data ibm --world gbm --reps 250 --start 250 --out out
+sims.py B --data comma --world gbm --reps 300 --start 0 --out out
+loop.py --data ibm --world gbm --traj D0 --pi 0 --reps 100 --start 0 --out out
+loop.py --data ibm --world gbm --traj D0 --pi 0 --reps 100 --start 100 --out out
+loop.py --data ibm --world gbm --traj D0 --pi 0 --reps 100 --start 200 --out out
+loop.py --data ibm --world gbm --traj D0 --pi 0.2 --reps 100 --start 0 --out out
+loop.py --data ibm --world gbm --traj D0 --pi 0.2 --reps 100 --start 100 --out out
+loop.py --data ibm --world gbm --traj D0 --pi 0.2 --reps 100 --start 200 --out out
+loop.py --data ibm --world gbm --traj D1 --pi 0 --reps 100 --start 0 --out out
+loop.py --data ibm --world gbm --traj D1 --pi 0 --reps 100 --start 100 --out out
+loop.py --data ibm --world gbm --traj D1 --pi 0 --reps 100 --start 200 --out out
+loop.py --data ibm --world gbm --traj D1 --pi 0.2 --reps 100 --start 0 --out out
+loop.py --data ibm --world gbm --traj D1 --pi 0.2 --reps 100 --start 100 --out out
+loop.py --data ibm --world gbm --traj D1 --pi 0.2 --reps 100 --start 200 --out out
+loop.py --data ibm --world gbm --traj D2 --pi 0 --reps 100 --start 0 --out out
+loop.py --data ibm --world gbm --traj D2 --pi 0 --reps 100 --start 100 --out out
+loop.py --data ibm --world gbm --traj D2 --pi 0 --reps 100 --start 200 --out out
+loop.py --data ibm --world gbm --traj D2 --pi 0.2 --reps 100 --start 0 --out out
+loop.py --data ibm --world gbm --traj D2 --pi 0.2 --reps 100 --start 100 --out out
+loop.py --data ibm --world gbm --traj D2 --pi 0.2 --reps 100 --start 200 --out out
+loop.py --data ibm --world gbm --traj D3 --pi 0 --reps 100 --start 0 --out out
+loop.py --data ibm --world gbm --traj D3 --pi 0 --reps 100 --start 100 --out out
+loop.py --data ibm --world gbm --traj D3 --pi 0 --reps 100 --start 200 --out out
+loop.py --data ibm --world gbm --traj D3 --pi 0.2 --reps 100 --start 0 --out out
+loop.py --data ibm --world gbm --traj D3 --pi 0.2 --reps 100 --start 100 --out out
+loop.py --data ibm --world gbm --traj D3 --pi 0.2 --reps 100 --start 200 --out out

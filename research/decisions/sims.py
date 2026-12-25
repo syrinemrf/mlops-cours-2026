@@ -2,25 +2,36 @@
 
   python sims.py A --data ibm --world lr --reps 1000 --start 0 --out out
   python sims.py B --data ibm --world lr --reps 500 --start 0 --out out
-Une ligne par (réplication, scénario, taille) ; graines dérivées de (étude, jeu, monde, scénario, réplication).
+Une ligne par (réplication, scénario, taille) ; graines dérivées de (étude, jeu, monde, scénario,
+réplication).
 """
+
 import argparse
 import os
 import time
 import zlib
 
+import core as c
 import numpy as np
 import pandas as pd
 
-import core as c
-
-N_TR = 1176                         # 80 % de 1 470, comme le découpage du pipeline
+N_TR = 1176  # 80 % de 1 470, comme le découpage du pipeline
 SIZES_A = [150, 294, 600, 1200, 2400]
 SIZES_B = [100, 294, 1000]
-SCEN_A = {"S0_stationary": ("none", 0), "S1_concept": ("concept", 0.8), "S2_covshift": ("cov", 1.0),
-          "S3_faulty_join": ("join", 0.3), "S4_label_loss": ("labels", 0.5)}
-SCEN_B = {"B0_none": ("none", 0), "B1_cov_mild": ("cov", 0.5), "B2_cov_strong": ("cov", 1.0),
-          "B3_concept_mild": ("concept", 0.5), "B4_concept_strong": ("concept", 1.0)}
+SCEN_A = {
+    "S0_stationary": ("none", 0),
+    "S1_concept": ("concept", 0.8),
+    "S2_covshift": ("cov", 1.0),
+    "S3_faulty_join": ("join", 0.3),
+    "S4_label_loss": ("labels", 0.5),
+}
+SCEN_B = {
+    "B0_none": ("none", 0),
+    "B1_cov_mild": ("cov", 0.5),
+    "B2_cov_strong": ("cov", 1.0),
+    "B3_concept_mild": ("concept", 0.5),
+    "B4_concept_strong": ("concept", 1.0),
+}
 
 
 def seed(*parts):
@@ -36,7 +47,7 @@ def shifted(W0, kind, s):
 
 
 def train(d, idx, y):
-    return c.PipelineLR().fit(d.Xnum[idx], d.Xcat[idx], y)
+    return c.PipelineLR().fit(d.Xnum[idx], d.Xcat[idx], y).attach(d)
 
 
 def study_A(d, W0, reps, start, tag):
@@ -54,12 +65,14 @@ def study_A(d, W0, reps, start, tag):
             W1, T1 = truths[name]
             rng = np.random.default_rng(seed("A", tag, name, r))
             i1, y1 = W1.sample(N_TR, rng)
-            if kind == "join":                       # jointure défectueuse : covariables décalées sur une part des lignes
+            if (
+                kind == "join"
+            ):  # jointure défectueuse : covariables décalées sur une part des lignes
                 k = int(s * N_TR)
                 sel = rng.choice(N_TR, k, replace=False)
                 i1 = i1.copy()
                 i1[sel] = i1[rng.permutation(sel)]
-            if kind == "labels":                     # départs non encore enregistrés : une part des 1 devient 0
+            if kind == "labels":  # départs non encore enregistrés : une part des 1 devient 0
                 y1 = y1.copy()
                 pos = np.flatnonzero(y1 == 1)
                 y1[rng.choice(pos, int(s * len(pos)), replace=False)] = 0
@@ -71,10 +84,24 @@ def study_A(d, W0, reps, start, tag):
             gain = (not harm) and ((dA > c.MARGIN) or (dC < -c.NI_COST))
             for n in SIZES_A:
                 it, yt = W1.sample(n, np.random.default_rng(seed("A", tag, name, r, "test", n)))
-                g, info = c.gates(yt, champ.proba(d.Xnum[it], d.Xcat[it]), chal.proba(d.Xnum[it], d.Xcat[it]))
-                rows.append({"study": "A", "tag": tag, "rep": r, "scen": name, "n_test": n, "true_dauc": dA,
-                             "true_dcost": dC, "true_auc_chal": tl["auc"], "true_auc_champ": tc["auc"],
-                             "harm": harm, "gain": gain, **info, **{k: bool(v) for k, v in g.items()}})
+                g, info = c.gates(yt, champ.s_all[it], chal.s_all[it])
+                rows.append(
+                    {
+                        "study": "A",
+                        "tag": tag,
+                        "rep": r,
+                        "scen": name,
+                        "n_test": n,
+                        "true_dauc": dA,
+                        "true_dcost": dC,
+                        "true_auc_chal": tl["auc"],
+                        "true_auc_champ": tc["auc"],
+                        "harm": harm,
+                        "gain": gain,
+                        **info,
+                        **{k: bool(v) for k, v in g.items()},
+                    }
+                )
     return rows
 
 
@@ -89,24 +116,34 @@ def study_B(d, W0, reps, start, tag):
         rng0 = np.random.default_rng(seed("B", tag, "ref", r))
         iref, yref = W0.sample(N_TR, rng0)
         champ = train(d, iref, yref)
-        s_ref = champ.proba(d.Xnum[iref], d.Xcat[iref])
         # référence hors échantillon pour R2/R3 : un jeu de test de 294 lignes du monde d'origine
         itr, ytr = W0.sample(294, np.random.default_rng(seed("B", tag, "reftest", r)))
-        s_rt = champ.proba(d.Xnum[itr], d.Xcat[itr])
+        s_rt = champ.s_all[itr]
         base_cost = T0.metrics(champ)["cost"]
-        for name, (kind, s) in SCEN_B.items():
+        for name in SCEN_B:
             W1, T1 = worlds[name]
             rng = np.random.default_rng(seed("B", tag, name, r))
             cost1 = T1.metrics(champ)["cost"]
-            i2, y2 = W1.sample(N_TR, rng)              # ré-entraînement « oracle » de même taille
+            i2, y2 = W1.sample(N_TR, rng)  # ré-entraînement « oracle » de même taille
             cost_re = T1.metrics(train(d, i2, y2))["cost"]
             for n in SIZES_B:
                 ib, yb = W1.sample(n, np.random.default_rng(seed("B", tag, name, r, "batch", n)))
                 cols = c.drift_columns(d, iref, ib)
                 dr = c.drift_rules(cols, N_TR, n)
-                pr = c.perf_rules(ytr, s_rt, yb, champ.proba(d.Xnum[ib], d.Xcat[ib]))
-                rows.append({"study": "B", "tag": tag, "rep": r, "scen": name, "n_batch": n,
-                             "true_degr": cost1 - base_cost, "true_regret": cost1 - cost_re, **dr, **pr})
+                pr = c.perf_rules(ytr, s_rt, yb, champ.s_all[ib])
+                rows.append(
+                    {
+                        "study": "B",
+                        "tag": tag,
+                        "rep": r,
+                        "scen": name,
+                        "n_batch": n,
+                        "true_degr": cost1 - base_cost,
+                        "true_regret": cost1 - cost_re,
+                        **dr,
+                        **pr,
+                    }
+                )
     return rows
 
 

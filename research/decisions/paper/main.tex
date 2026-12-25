@@ -1,0 +1,167 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype,xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+\definecolor{cRed}{HTML}{B42814}\definecolor{cBlue}{HTML}{2B5CAB}
+\emergencystretch=1.5em
+\newcommand{\pp}{\,pp}
+
+\begin{document}
+\title{Coin Flips in the Loop? Statistical Reliability of Automated Promotion, Drift and A/B Decisions in MLOps on Small Tabular Data}
+\titlerunning{Statistical Reliability of Automated MLOps Decisions}
+\author{Syrine Maaref \and Mohamed Aziz Kouch}
+\authorrunning{S. Maaref and M. A. Kouch}
+\institute{ITBS -- Information Technology \& Business School, Nabeul, Tunisia}
+\maketitle
+
+\begin{abstract}
+Continuous-training pipelines take statistical decisions without a human: they promote a retrained model when a test metric passes a gate, retrain when a drift rule fires, and close online A/B tests. On small tabular data such as HR analytics, with a few hundred test rows, these decisions may be close to random, yet their error rates are rarely measured. We reproduce the default rules of a complete MLOps pipeline for employee attrition (an absolute ROC AUC gate of 0.70, a ``p\,<\,0.05 and PSI\,$\ge$\,0.25 on 10\,\% of columns'' drift rule, a fixed-horizon A/B test) and evaluate them, together with statistically calibrated alternatives, in semi-synthetic worlds where the true risk of every model is known. In a preregistered study (12 tests, Holm correction), 8 hypotheses are confirmed. The absolute gate promotes 99--100\,\% of truly harmful challengers and a paired non-inferiority gate fewer than 0.5\,\%. Over 24 simulated months, the calibrated loop cuts harmful promotions per run from 0.13 to 0.002 with slightly lower regret. Two hypotheses fail and define the limits: with 294 test rows no gate can be both safe and responsive (the safe gate accepts only 10--28\,\% of truly better models), and labelled monitoring is not more sensitive than the drift rule. Unlabelled drift rules never detect concept drift, the only shift that retraining repairs, and peeking inflates the A/B false-positive rate from 5\,\% to 21--41\,\%. On the real pipeline, the calibrated gate would have refused a promotion that the absolute gate accepted. Code, protocol and data are public.
+\keywords{MLOps \and Continuous training \and Model promotion \and Data drift \and A/B testing \and Statistical decision errors}
+\end{abstract}
+
+\section{Introduction}
+An automated machine-learning pipeline is a sequence of statistical decisions. When new labels arrive, a drift rule decides whether to retrain; a promotion gate decides whether the retrained model replaces the one in production; an online experiment decides whether the replacement was worth it. In tutorials, courses and many production systems these decisions are written as fixed thresholds: promote if the test ROC AUC is at least 0.70, alarm if the population stability index (PSI) exceeds 0.25, stop the A/B test when the dashboard turns significant~\cite{kreuzberger2023mlops,breck2017mltestscore}. Practitioners report alert fatigue and ad hoc gates~\cite{shankar2024operationalizing}, but the error rates of these rules are seldom measured, least of all on the small tabular data sets that dominate business analytics.
+
+HR attrition is a typical case: the IBM HR Analytics benchmark has 1\,470 employees and 237 departures, so an 80/20 split leaves 294 test rows and about 47 positives. The standard error of an AUC is then about 0.04~\cite{hanley1982}, the size of the improvements that retraining is expected to bring. A gate, a drift alarm and an A/B test computed on such samples may behave like coin flips, and their errors compound in the loop: a false alarm is one more chance for the gate to promote a worse model.
+
+We study this question on a real, complete MLOps pipeline for attrition prediction (data contract, DVC, MLflow registry, Kubeflow, KServe, Argo CD, monitoring, continuous training and an A/B test), built in a companion project. Its decision rules are reproduced exactly and evaluated, with statistically calibrated alternatives, in semi-synthetic worlds where the true risk of every model is known, so that each decision can be scored right or wrong. The contributions are:
+\begin{enumerate}
+\item \textbf{A decision-level evaluation} of the default MLOps rules on small tabular data: harmful and missed promotions, false and missed drift alarms, A/B false positives under peeking, as functions of the sample size.
+\item \textbf{A loop-level evaluation} over 24 simulated months with pipeline bugs, which measures the harm that individual errors cause together (regret, harmful promotions, useless retraining, bio-creep).
+\item \textbf{A preregistered protocol} with 12 confirmatory tests, two of which fail; we report the failures as the main practical limits.
+\item \textbf{A case study} on the real promotion of the companion pipeline, and an open replication package.
+\end{enumerate}
+The corrected rules are not new: paired DeLong tests, non-inferiority, sample-size-aware PSI and always-valid sequential tests are established. Our contribution is to measure, on a common ground truth, what the default rules cost and what the corrections buy, alone and in the loop.
+
+\section{Related Work}
+\paragraph{Promotion gates.} Comparing two classifiers on one test set is a classical problem~\cite{dietterich1998,nadeau2003,demsar2006}; the test split is a dominant source of variance in benchmarks~\cite{bouthillier2021variance}, and cross-validation intervals under-cover~\cite{bates2024cv}. AUC differences are tested with DeLong's paired method~\cite{delong1988}. The closest work is that of Feng and colleagues on automatic approval of updates to medical algorithms: they frame repeated approvals as online hypothesis testing, show that naive non-inferiority approvals cause \emph{bio-creep}, a gradual degradation through individually acceptable updates, and control the error of approvals with test-data reuse~\cite{feng2021biocreep,feng2022testreuse}. That work covers the gate in a regulatory setting, without drift triggers or A/B tests; we measure bio-creep in our loop. Model updates can harm subgroups even when aggregate accuracy improves~\cite{bansal2019updates,yan2021pct}.
+
+\paragraph{Drift alarms.} The PSI of credit scoring is the Jeffreys divergence between binned distributions; its fixed cut-offs ignore sample size, and its asymptotic null law depends on the numbers of bins and rows~\cite{yurdakul2020psi,potgieter2023prs,dupisanie2023psi}. Shift detection is well studied~\cite{rabanser2019failing,lu2019drift,gama2014survey}, and it is known that a detected shift need not be harmful: Podkopaev and Ramdas alarm only on a rise in risk, with time-uniform error control~\cite{podkopaev2022tracking}; other methods target harmful covariate shift~\cite{ginsberg2023detectron} or estimate performance without labels~\cite{garg2022atc,kivimaki2025cbpe,bayram2022performance}. A recent workshop study reports PSI false alarms against batch size~\cite{singh2026cry}.
+
+\paragraph{A/B tests and retraining.} Peeking at a fixed-horizon test inflates its error; the mixture SPRT and confidence sequences give always-valid inference~\cite{johari2017peeking,johari2022always,howard2021cs,kohavi2020trustworthy}. Retraining policies are compared by cost and benefit~\cite{zliobaite2015cost,mahadevan2023cara,regol2025retrain,vovk2021retrain}, and recent preprints evaluate drift-triggered loops on streams~\cite{sadeghian2026rar,vaquet2026better,dasari2026retrain}. To our knowledge, none reports the error rates of the default MLOps rules, decision by decision and in the loop, on small tabular data with known ground truth.
+
+\section{The Decisions and the Rules}\label{sec:rules}
+The companion pipeline trains a logistic regression ($C=1$) on 27 attributes (13 standardized numeric, 14 one-hot categorical; age, gender and marital status are kept for auditing only), with costs 1:1 and a decision threshold of 0.5. Fig.~\ref{fig:loop} shows its loop.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=6mm and 6.5mm, b/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, minimum height=11mm, text width=23mm, inner sep=2pt}, a/.style={-{Stealth[length=2mm]}, semithick}, l/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[b] (data) {monthly cohort\\(100 labelled rows)};
+\node[b, right=of data] (drift) {\textbf{drift rule}\\R0: KS/$\chi^2$ and PSI\\R1: size-aware PSI\\R3: labelled cost};
+\node[b, right=of drift] (train) {retrain on the\\1\,470 latest rows\\(1\,176 train / 294 test)};
+\node[b, right=of train] (gate) {\textbf{promotion gate}\\G0: AUC $\ge$ 0.70\\G3: paired non-inferiority};
+\node[b, below=of gate] (prod) {production model};
+\node[b, left=of prod] (ab) {\textbf{A/B test}\\fixed horizon, peeking\\or mSPRT};
+\draw[a] (data) -- (drift); \draw[a] (drift) -- node[l, above=1pt]{alarm} (train); \draw[a] (train) -- (gate);
+\draw[a] (gate) -- node[l, right=1pt]{promote} (prod); \draw[a] (prod) -- (ab);
+\draw[a] (prod.east) -- ++(3mm,0) |- ([yshift=4mm]drift.north) -- (drift.north);
+\end{tikzpicture}
+\caption{The continuous-training loop studied. Bold: the three statistical decisions, each a test computed on a few hundred rows. In Study D, each retraining is, with probability $\pi$, corrupted by a faulty join (30\,\% of rows).}\label{fig:loop}
+\end{figure}
+
+\paragraph{Promotion gates.} All gates compare the champion and the challenger on the same test set (paired). \textbf{G0}, the pipeline's rule, promotes if the challenger's AUC is at least 0.70, a quality floor that never looks at the champion. \textbf{G1} promotes if the challenger's AUC is higher; \textbf{G2} if it is higher by 0.01. \textbf{G3} (non-inferiority) requires G0 and that the one-sided 95\,\% lower bound of $\mathrm{AUC}_{\text{chal}}-\mathrm{AUC}_{\text{champ}}$ (paired DeLong) exceeds $-0.01$, and that the one-sided upper bound of the paired cost difference per profile is below 0.01. \textbf{G4} (superiority) requires G0 and a DeLong lower bound above zero.
+
+\paragraph{Drift rules.} \textbf{R0}, the pipeline's rule, marks a column as drifting if its test p-value (Kolmogorov--Smirnov for numeric, $\chi^2$ for categorical) is below 0.05 and its PSI (10 reference deciles) is at least 0.25; the batch drifts if at least 10\,\% of the 30 columns drift. \textbf{R1} replaces the fixed PSI cut-off by its null quantile: under no drift, $\mathrm{PSI}\cdot n_rn_c/(n_r+n_c)$ is approximately $\chi^2_{k-1}$~\cite{yurdakul2020psi}; a column drifts if its PSI exceeds the $1-0.05/C$ quantile (Bonferroni over $C$ columns) and 0.10. We checked this approximation by simulation: under no drift the scaled PSI has mean 1.00 to 1.10 for batches of 1\,000 to 100 rows. \textbf{R2} estimates the champion's cost on the unlabelled batch from its own probabilities (confidence-based performance estimation~\cite{kivimaki2025cbpe}). \textbf{R3} uses delayed labels: it alarms if the batch's observed cost exceeds that of the reference test set by at least 0.02 and a one-sided $z$-test is significant.
+
+\paragraph{A/B tests.} The pipeline's design is a fixed-horizon test of the cost per profile ($\alpha=0.05$, power 0.80, minimum detectable effect 0.03, at least 14 days). We compare it with daily peeking at the same test and with the mixture SPRT~\cite{johari2017peeking}.
+
+\paragraph{Resolution limit.} At 294 test rows the paired DeLong standard error of the AUC difference between two retrained models was 0.020--0.023 in our worlds (median; 0.007--0.008 at 2\,400 rows). A one-sided 5\,\% test with power 0.8 therefore needs a true gain of about $(1.645+0.84)\times0.02\approx0.05$ AUC, larger than what retraining usually brings. This standard arithmetic is the background against which all results below should be read.
+
+\section{Protocol}\label{sec:protocol}
+\paragraph{Ground truth.} Covariates are rows of the real data set, resampled with weights; outcomes are drawn as $y\sim\mathrm{Bernoulli}(p^\star(x))$ from a known probability with the observed prevalence. In \textbf{W-lr}, $p^\star$ is the pipeline's logistic regression fitted on all rows (the model is well specified); in \textbf{W-gbm}, a gradient-boosting model (the pipeline's model is misspecified). A \emph{covariate shift} reweights rows by $\exp(s\cdot\text{score})$ towards a younger, lower-paid workforce with more overtime; a \emph{concept shift} adds $s\cdot\text{score}'$ to the log-odds (overtime matters less, distance and years since promotion more), keeping the prevalence. True metrics are computed exactly on a population of 60\,000 resampled rows with expected labels. The primary data set is IBM HR (SHA-256 checked); HR\_comma\_sep (11\,991 rows after removing duplicates) is an exploratory replication.
+
+\paragraph{Study A: gates.} A champion is trained on 1\,176 rows; a challenger on 1\,176 fresh rows under five scenarios: stationary (S0), concept shift $s=0.8$ where the challenger is truly better (S1), covariate shift $s=1$ (S2), a faulty join that permutes the covariates of 30\,\% of training rows (S3), and 50\,\% of departures not yet recorded (S4). A challenger is \emph{harmful} if its true AUC is lower by more than 0.01 or its true cost higher by more than 0.01 per profile, \emph{beneficial} if not harmful and better by these margins. Test sizes range from 150 to 2\,400 rows; 1\,000 replications per world.
+\paragraph{Study B: drift.} Batches of 100, 294 or 1\,000 rows are drawn under no shift, covariate shifts of strength 0.5 and 1.0, and concept shifts of strength 0.5 and 1.0; 500 replications per world. Truth: the \emph{degradation} of the champion (true cost in the new world minus the old) and its \emph{retrainable regret} (true cost minus that of a model retrained on 1\,176 rows of the new world).
+\paragraph{Study C: A/B.} Bernoulli costs at the observed rate of the production model (36/294), daily traffic of 10, 50 or 200 profiles per arm, 4\,000 replications.
+\paragraph{Study D: loop.} 24 months; each month 100 labelled rows arrive; trajectories: stationary (D0), abrupt concept shift at month 12 (D1), gradual concept shift (D2), gradual covariate shift (D3); each retraining is a faulty join with probability $\pi\in\{0, 0.2\}$. Policies: never retrain (P0); the pipeline's R0 and G0 (P1); retraining every three months with G1 (P2); R1 or R3 with G3 (P3); every three months with G3 (P4). Outcomes: mean monthly regret (true cost of the deployed model minus the Bayes cost), retrainings, promotions, harmful promotions and bio-creep. 300 runs per cell, with common random numbers across policies.
+
+\paragraph{Preregistration.} The protocol, hypotheses and tests were committed to the public repository before any confirmatory run, after a pilot with disjoint seeds that checked only run time and the true differences produced by each scenario; one amendment, also before any confirmatory run, added the bio-creep outcome after the literature search. The six hypotheses are tested in W-lr and W-gbm on IBM HR (12 tests, Holm correction at 0.05): \textbf{H1} G0 promotes harmful challengers (S3, S4) with probability $>0.5$ at 294 rows; \textbf{H2} G3 does so with probability $<0.25$; \textbf{H3} G3 promotes the better challenger of S1 with probability $>0.75$; \textbf{H4} among batches of 294 rows with a true degradation of at least 0.02, R3 alarms more often than R0; \textbf{H5} with $\pi=0.2$, P3 has lower mean regret than P1; \textbf{H6} with $\pi=0.2$, P3 makes fewer harmful promotions than P1. Exact binomial, McNemar, paired $t$ and sign tests are used. Everything else is exploratory.
+
+\section{Results}\label{sec:results}
+
+\begin{table}[t]
+\centering
+\caption{Preregistered hypotheses on IBM HR (Holm correction over the 12 tests). Probabilities are estimated at 294 test rows; regret is in points of cost per profile.}\label{tab:hyp}
+\scriptsize\setlength\tabcolsep{3pt}
+\begin{tabular}{@{}lllrrcc@{}}
+\toprule
+H & Claim & World & Estimate & $n$ & $p_{\text{Holm}}$ & Confirmed \\
+\midrule
+H1 & G0 promotes harmful ($>0.5$) & W-lr & 1.000 & 1\,948 & $<$0.001 & yes \\
+ & & W-gbm & 0.994 & 1\,934 & $<$0.001 & yes \\
+H2 & G3 promotes harmful ($<0.25$) & W-lr & 0.001 & 1\,948 & $<$0.001 & yes \\
+ & & W-gbm & 0.003 & 1\,934 & $<$0.001 & yes \\
+H3 & G3 promotes better ($>0.75$) & W-lr & 0.282 & 1\,000 & 1.000 & \textbf{no} \\
+ & & W-gbm & 0.097 & 1\,000 & 1.000 & \textbf{no} \\
+H4 & R3 more sensitive than R0 & W-lr & 0.324 vs 0.357 & 1\,432 & 1.000 & \textbf{no} \\
+ & & W-gbm & 0.331 vs 0.449 & 1\,138 & 1.000 & \textbf{no} \\
+H5 & regret of P3 $<$ P1 ($\pi=0.2$) & W-lr & 2.14 vs 2.19 & 1\,200 & $<$0.001 & yes \\
+ & & W-gbm & 5.11 vs 5.15 & 1\,200 & $<$0.001 & yes \\
+H6 & harmful promotions P3 $<$ P1 ($\pi=0.2$) & W-lr & 0.002 vs 0.126 & 1\,200 & $<$0.001 & yes \\
+ & & W-gbm & 0.002 vs 0.134 & 1\,200 & $<$0.001 & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:hyp} gives the confirmatory results: 8 of 12 hypotheses are confirmed and 4 fail, in both worlds.
+
+\subsection{Promotion gates}
+Fig.~\ref{fig:gates} shows the probability of promotion as a function of the test size. The pipeline's gate G0 promotes almost every challenger: 99--100\,\% of the harmful ones at every test size (H1), because a faulty join or missing labels lower the AUC by about 0.03, from 0.86 to 0.83, far above the 0.70 floor. An absolute floor is a sanity check, not a comparison. The naive comparison G1 promotes 12--18\,\% of harmful challengers at 294 rows and still 1--2\,\% at 2\,400; in the stationary scenario it promotes half of the retrained models (51\,\%), a churn of deployments without benefit. The paired gates G3 and G4 promote about 1\,\% of harmful challengers or fewer at every size (H2).
+
+The price is responsiveness (H3, rejected). When the challenger is truly better (S1, true AUC gain 0.022--0.032), G3 promotes it in 28\,\% of cases in W-lr and 10\,\% in W-gbm at 294 rows, and the superiority gate G4 in 40\,\% and 25\,\%; at 2\,400 rows G3 reaches 95\,\% and 55\,\%. This is the resolution limit of Sect.~\ref{sec:rules}: at 294 rows no rule separates a gain of 0.03 from a loss of 0.03 with both error rates low. G3 is the stricter gate because of its cost condition, which a 294-row test rarely meets. HR\_comma\_sep reproduces the pattern: G0 promotes 98--99\,\% of faulty-join and label-loss challengers and G3 at most 1.5\,\% of the harmful ones at 294 rows, while under concept shift G3 accepts only 12--20\,\% of the beneficial ones at 294 rows.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/gates_vs_n.pdf}
+\caption{Probability of promoting the challenger against the test size (IBM HR, 1\,000 replications). Left: harmful challengers (faulty join, missing labels). Right: truly better challengers (concept shift). Dotted line: the pipeline's 294 rows.}\label{fig:gates}
+\end{figure}
+
+\subsection{Drift alarms}
+Fig.~\ref{fig:drift} gives the alarm rates at 294 rows, with the retrainable regret of each scenario. Under no shift all rules are quiet (R0: 0\,\%, R1: at most 0.4\,\%, R2 and R3 2--6\,\%). Three findings stand out. First, \textbf{no unlabelled rule sees concept drift}: R0, R1 and R2 alarm in 0--5\,\% of batches under concept shifts, although these are the shifts that retraining repairs (regret up to 2.2 points in W-lr); by construction, $P(X)$ does not change. Second, \textbf{R0 reacts to sampling noise more than to drift}: under the mild covariate shift it alarms in 27--33\,\% of batches of 100 rows, 3\,\% of batches of 294 and none of 1\,000, because the PSI of a small batch is inflated by noise and the fixed 0.25 cut-off is crossed by chance. R1 detects the same shift in 88--92\,\% of batches from 294 rows on. Third, \textbf{covariate shift degrades the champion without calling for retraining} when the model is well specified: it raises the true cost by 2.6--4.9 points through the change of prevalence, while a retrained model would gain only 0.1--0.3 points. Labelled monitoring (R3) is the only rule that sees concept drift, but at 294 rows it detects only 14--22\,\% of strong concept shifts, and it is less sensitive than R0 to the large covariate degradations, hence the rejection of H4. In HR\_comma\_sep with a misspecified model, covariate shift does create a retrainable regret (4--11 points), the case where R1 is useful.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/drift_rules.pdf}
+\caption{Alarm rate of each drift rule for batches of 294 rows (IBM HR, 500 replications). Above each group: the true retrainable regret, in points of cost per profile.}\label{fig:drift}
+\end{figure}
+
+\subsection{A/B tests}
+With the pipeline's fixed horizon (1\,875 profiles per arm for the observed cost rate), the type-I error is 5\,\% and the power at the minimum effect 0.76--0.91 (Fig.~\ref{fig:ab}). Daily peeking with the same test raises the false-positive rate to 41\,\%, 31\,\% and 21\,\% for 10, 50 and 200 profiles per day and per arm. The mixture SPRT keeps it at 1--2\,\% under continuous monitoring, at the cost of power (0.46--0.66 at the planned horizon). The real experiment of the companion project had only 147 profiles per arm: its power for the minimum effect was 12\,\%, so its ``no detectable difference'' is uninformative, as its report states.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figs/abtest.pdf}
+\caption{A/B test of the cost per profile with the pipeline's design: type-I error and power of a fixed-horizon test, of daily peeking with the same test, and of the mixture SPRT (4\,000 replications).}\label{fig:ab}
+\end{figure}
+
+\subsection{The loop}
+Fig.~\ref{fig:loopres} places each policy by its mean regret and its harmful promotions, with pipeline bugs ($\pi=0.2$). The pipeline's policy P1 almost never retrains under concept drift, since R0 is blind to it (0.01 retrainings per run), and therefore never adapts: its regret is that of never retraining. Under covariate drift it retrains 2.6 times per run, promotes every challenger and makes 0.50--0.54 harmful promotions per run, a bug reaching production every second run. The calibrated policy P3 removes harmful promotions (0.002 per run overall, H6) and has a regret slightly lower than P1 (H5), but the gain is small (0.06 points in W-lr, 0.03 in W-gbm): it retrains often under covariate drift (10--11 times), where R1 fires, and its strict gate then blocks most challengers. Periodic retraining with the naive gate (P2) adapts best to concept drift (regret 1.83 against 2.21 points in W-lr after an abrupt shift), at the price of 0.03--0.15 harmful promotions per run. Periodic retraining with the non-inferiority gate (P4) sits between them, with almost no harmful promotions. We observed no bio-creep within 24 months: in the stationary trajectory the true AUC of the deployed model changed by less than 0.001 under every policy, because few non-inferior promotions occur.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/loop_tradeoff.pdf}
+\caption{Continuous-training loop over 24 months with pipeline bugs ($\pi=0.2$; IBM HR, 300 runs per panel). Horizontal: harmful promotions per run; vertical: mean regret (95\,\% intervals). P0 and P1 coincide where P0 is hidden. Lower left is better.}\label{fig:loopres}
+\end{figure}
+
+\subsection{Case study: the real promotion}
+In the companion pipeline, a continuous-training run promoted v9 over v7 after a drift demonstration. On the real test set of 294 rows, v9 has a lower AUC than v7 (0.817 against 0.837; paired difference $-0.020$, 95\,\% interval [$-0.042$; 0.003]) and one more misclassified employee (36 against 35). The absolute gate G0 accepted v9; G1, G2, G3 and G4 would all have refused it. The decision was not harmful in any measurable way, but it was taken on a rule that cannot see a loss of 0.02 AUC.
+
+\section{Discussion}
+\paragraph{Practical guidance.} (i) Never use an absolute metric floor as a promotion gate: it is a smoke test. Compare the challenger with the champion on the same rows, with a paired test. (ii) Accept that a few hundred test rows cannot certify a gain of 0.03 AUC. Pool test rows across months, or hold a larger, rolling test set, before letting the gate decide; otherwise choose explicitly between safety (G3, few updates) and responsiveness (G1, some harmful updates). (iii) Do not trigger retraining on unlabelled drift alone. Concept drift, the case where retraining pays off, is invisible to it, and covariate shift often degrades the cost without being repairable. A fixed PSI cut-off also reacts to batch size; if a drift rule is kept, calibrate it to the sample size. (iv) Monitor labelled performance, and accept that it is slow on small cohorts. (v) Do not peek at fixed-horizon A/B tests; use an always-valid test when the dashboard is watched.
+
+\paragraph{Why the corrected loop gains so little.} The calibrated policy fixes what the default rules get wrong, false promotions, but it cannot create the statistical power that 100 labels per month do not give. On small tabular data the bottleneck of continuous training is the number of labels, not the rules: the best policy for regret retrains on a schedule and accepts some risk, and the safest refuses most changes. Approval-policy methods that spend an error budget over time~\cite{feng2021biocreep} and harm-specific sequential monitoring~\cite{podkopaev2022tracking} are the principled way to trade these off, and evaluating them in this loop is the natural next step.
+
+\paragraph{Limitations.} The worlds are semi-synthetic: real covariates, simulated outcomes and simulated shifts in fixed directions. The pipeline's model is a logistic regression; boosting models would have other variances. Labels are assumed available at the end of each month, whereas attrition labels arrive with delays of months. The harm margins (0.01) and the cost matrix (1:1) are conventions of the pipeline. HR\_comma\_sep is simulated and IBM HR fictitious, so the absolute numbers describe these data sets; the mechanisms (resolution limit, blindness to concept drift, noise-driven PSI alarms) are general. Finally, the corrected rules come from the literature and are evaluated, not invented, here.
+
+\section{Conclusion}
+The default rules of an MLOps pipeline are not neutral plumbing: on 294 test rows, an absolute AUC gate promotes almost every broken model, a fixed PSI rule fires on noise and misses the drift that matters, and peeking at an A/B test multiplies its false positives by four to eight. Statistically calibrated rules remove most harmful promotions, but they cannot remove the resolution limit of small samples. Pipelines on small tabular data should make that limit explicit, through paired gates, larger rolling test sets and label-based monitoring, rather than hide it behind thresholds.
+
+\paragraph{Data and code availability.} Protocol, code, raw outputs and figures: \url{https://github.com/syrinemrf/mlops-cours-2026}, folder \texttt{research/decisions}. IBM HR Analytics (Kaggle, fictitious data) and HR\_comma\_sep (Kaggle, CC0).
+
+\paragraph{Acknowledgements.} This study was written with the assistance of an AI model for code, analysis and drafting; the authors checked the results and take responsibility for the content.
+
+\bibliographystyle{splncs04}
+\bibliography{refs}
+\end{document}

@@ -6,6 +6,7 @@ Ce module contient :
 - les vraies métriques d'un modèle dans un monde (AUC et coût attendus sur une grande population) ;
 - les portes de promotion (actuelle et proposées), les règles de dérive, les tests A/B.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -24,31 +25,72 @@ from sklearn.linear_model import LogisticRegression
 
 warnings.filterwarnings("ignore")
 HERE = os.path.dirname(os.path.abspath(__file__))
-IBM = os.environ.get("XP_IBM", os.path.join(HERE, "..", "..", "data", "raw", "dataset.csv"))  # jeu du pipeline (DVC)
+IBM = os.environ.get(
+    "XP_IBM", os.path.join(HERE, "..", "..", "data", "raw", "dataset.csv")
+)  # jeu du pipeline (DVC)
 COMMA = os.environ.get("XP_COMMA", os.path.join(HERE, "data", "HR_comma_sep.csv"))
 SHA = {"ibm": "a5c31e38bd7fafc9bc333884eb181b06b41b8e5e488e8f7ccb27199fb3be7659"}
 
-# contrat dataset.yaml du pipeline MLOps (27 prédicteurs ; Age, Gender, MaritalStatus exclus des prédicteurs)
-IBM_NUM = ["DailyRate", "DistanceFromHome", "HourlyRate", "MonthlyIncome", "MonthlyRate", "NumCompaniesWorked",
-           "PercentSalaryHike", "TotalWorkingYears", "TrainingTimesLastYear", "YearsAtCompany", "YearsInCurrentRole",
-           "YearsSinceLastPromotion", "YearsWithCurrManager"]
-IBM_CAT = ["BusinessTravel", "Department", "EducationField", "JobRole", "OverTime", "Education",
-           "EnvironmentSatisfaction", "JobInvolvement", "JobLevel", "JobSatisfaction", "PerformanceRating",
-           "RelationshipSatisfaction", "StockOptionLevel", "WorkLifeBalance"]
+# contrat dataset.yaml du pipeline MLOps (27 prédicteurs ; Age, Gender, MaritalStatus exclus des
+# prédicteurs)
+IBM_NUM = [
+    "DailyRate",
+    "DistanceFromHome",
+    "HourlyRate",
+    "MonthlyIncome",
+    "MonthlyRate",
+    "NumCompaniesWorked",
+    "PercentSalaryHike",
+    "TotalWorkingYears",
+    "TrainingTimesLastYear",
+    "YearsAtCompany",
+    "YearsInCurrentRole",
+    "YearsSinceLastPromotion",
+    "YearsWithCurrManager",
+]
+IBM_CAT = [
+    "BusinessTravel",
+    "Department",
+    "EducationField",
+    "JobRole",
+    "OverTime",
+    "Education",
+    "EnvironmentSatisfaction",
+    "JobInvolvement",
+    "JobLevel",
+    "JobSatisfaction",
+    "PerformanceRating",
+    "RelationshipSatisfaction",
+    "StockOptionLevel",
+    "WorkLifeBalance",
+]
 IBM_SENS_NUM, IBM_SENS_CAT = ["Age"], ["Gender", "MaritalStatus"]
-COMMA_NUM = ["satisfaction_level", "last_evaluation", "number_project", "average_montly_hours", "time_spend_company",
-             "Work_accident", "promotion_last_5years"]
+COMMA_NUM = [
+    "satisfaction_level",
+    "last_evaluation",
+    "number_project",
+    "average_montly_hours",
+    "time_spend_company",
+    "Work_accident",
+    "promotion_last_5years",
+]
 COMMA_CAT = ["Department", "salary"]
 
 
 class Data:
-    """Covariables d'un jeu réel, encodées une fois pour toutes (catégories fixées sur tout le jeu)."""
+    """Covariables d'un jeu réel, encodées une fois pour toutes (catégories fixées sur tout le
+    jeu)."""
 
     def __init__(self, name):
         self.name = name
         if name == "ibm":
-            if hashlib.sha256(open(IBM, "rb").read()).hexdigest() != SHA["ibm"]:
-                raise ValueError("empreinte SHA-256 du jeu IBM inattendue")
+            with open(IBM, "rb") as fh:
+                digest = hashlib.sha256(fh.read()).hexdigest()
+            if digest != SHA["ibm"]:
+                raise ValueError(
+                    "jeu IBM inattendu : donner le fichier Kaggle d'origine"
+                    " WA_Fn-UseC_-HR-Employee-Attrition.csv dans la variable XP_IBM"
+                )
             df = pd.read_csv(IBM)
             self.y = (df.Attrition == "Yes").astype(int).values
             num, cat = IBM_NUM, IBM_CAT
@@ -77,7 +119,8 @@ class Data:
 
 # ---------------------------------------------------------------- modèle du pipeline
 class PipelineLR:
-    """Réplique de src/train.py : StandardScaler (numériques) + one-hot + LogisticRegression(C=1)."""
+    """Réplique de src/train.py : StandardScaler (numériques) + one-hot +
+    LogisticRegression(C=1)."""
 
     def __init__(self, C=1.0):
         self.C = C
@@ -89,6 +132,11 @@ class PipelineLR:
         self.mu, self.sd = Xnum.mean(0), Xnum.std(0)
         self.sd[self.sd == 0] = 1.0
         self.m = LogisticRegression(C=self.C, max_iter=1000).fit(self._design(Xnum, Xcat), y)
+        return self
+
+    def attach(self, d):
+        """Scores de toutes les lignes du jeu (toute population est faite de ces lignes)."""
+        self.s_all = self.proba(d.Xnum, d.Xcat)
         return self
 
     def proba(self, Xnum, Xcat):
@@ -109,9 +157,11 @@ def _adjust_intercept(eta, target):
 
 
 class World:
-    """Vraie probabilité p*(x) sur les lignes du jeu réel, et loi des covariables (poids sur ces lignes).
+    """Vraie probabilité p*(x) sur les lignes du jeu réel, et loi des covariables (poids sur ces
+    lignes).
 
-    Un monde est (eta, w) : eta = logit p* pour chacune des n lignes, w = poids d'échantillonnage des lignes.
+    Un monde est (eta, w) : eta = logit p* pour chacune des n lignes, w = poids d'échantillonnage
+    des lignes.
     Une population se tire en rééchantillonnant les lignes selon w, puis y ~ Bernoulli(p*).
     """
 
@@ -127,15 +177,21 @@ class World:
 
 
 def base_world(data: Data, kind: str, seed=0):
-    """W-lr : p* = régression logistique du pipeline ajustée sur tout le jeu ; W-gbm : p* = boosting de gradient."""
+    """W-lr : p* = régression logistique du pipeline ajustée sur tout le jeu ; W-gbm : p* =
+    boosting de gradient."""
     prev = data.y.mean()
     if kind == "lr":
         m = PipelineLR().fit(data.Xnum, data.Xcat, data.y)
         eta = logit(np.clip(m.proba(data.Xnum, data.Xcat), 1e-4, 1 - 1e-4))
     elif kind == "gbm":
         X = np.hstack([data.Xnum, data.Xcat])
-        g = HistGradientBoostingClassifier(max_iter=200, learning_rate=0.05, max_leaf_nodes=15, l2_regularization=1.0,
-                                           random_state=seed).fit(X, data.y)
+        g = HistGradientBoostingClassifier(
+            max_iter=200,
+            learning_rate=0.05,
+            max_leaf_nodes=15,
+            l2_regularization=1.0,
+            random_state=seed,
+        ).fit(X, data.y)
         eta = logit(np.clip(g.predict_proba(X)[:, 1], 0.01, 0.99))
     else:
         raise ValueError(kind)
@@ -154,10 +210,28 @@ def _zcol(data, name):
 
 
 # direction d'un changement de population ou de concept, par jeu de données
-SHIFT_DIR = {"ibm": {"cov": [("TotalWorkingYears", -1.0), ("MonthlyIncome", -0.7), ("OverTime", 0.6)],
-                     "concept": [("OverTime", -1.0), ("DistanceFromHome", 0.8), ("YearsSinceLastPromotion", 0.8)]},
-             "comma": {"cov": [("average_montly_hours", 1.0), ("number_project", 0.6), ("satisfaction_level", -0.5)],
-                       "concept": [("satisfaction_level", 1.0), ("time_spend_company", -0.8), ("last_evaluation", 0.6)]}}
+SHIFT_DIR = {
+    "ibm": {
+        "cov": [("TotalWorkingYears", -1.0), ("MonthlyIncome", -0.7), ("OverTime", 0.6)],
+        "concept": [
+            ("OverTime", -1.0),
+            ("DistanceFromHome", 0.8),
+            ("YearsSinceLastPromotion", 0.8),
+        ],
+    },
+    "comma": {
+        "cov": [
+            ("average_montly_hours", 1.0),
+            ("number_project", 0.6),
+            ("satisfaction_level", -0.5),
+        ],
+        "concept": [
+            ("satisfaction_level", 1.0),
+            ("time_spend_company", -0.8),
+            ("last_evaluation", 0.6),
+        ],
+    },
+}
 
 
 def _score(data, which):
@@ -168,7 +242,9 @@ def _score(data, which):
 def covariate_shift(world: World, strength: float):
     """Même p*, population déformée : poids ∝ exp(strength · score)."""
     s = _score(world.d, "cov")
-    return World(world.d, world.eta, world.w * np.exp(strength * s), label=f"{world.label}+cov{strength:g}")
+    return World(
+        world.d, world.eta, world.w * np.exp(strength * s), label=f"{world.label}+cov{strength:g}"
+    )
 
 
 def concept_shift(world: World, strength: float):
@@ -188,25 +264,44 @@ def concept_shift(world: World, strength: float):
 
 # ---------------------------------------------------------------- vraies métriques
 class Truth:
-    """Grande population fixe d'un monde : vraies métriques d'un modèle, sans bruit d'étiquettes."""
+    """Grande population fixe d'un monde : vraies métriques d'un modèle, sans bruit d'étiquettes.
+
+    La population (60 000 lignes rééchantillonnées) n'est faite que de copies des n lignes du jeu :
+    on garde
+    le nombre de copies de chaque ligne et on calcule les métriques pondérées, ce qui est exact et
+    rapide.
+    """
 
     def __init__(self, world: World, M=60000, seed=12345):
         rng = np.random.default_rng(seed)
-        self.idx = rng.choice(world.d.n, size=M, p=world.w)
-        self.p = world.p[self.idx]
+        idx = rng.choice(world.d.n, size=M, p=world.w)
+        self.cnt = np.bincount(idx, minlength=world.d.n).astype(float)
+        self.p = world.p
         self.d = world.d
+        self.M = M
 
     def scores(self, model):
-        return model.proba(self.d.Xnum[self.idx], self.d.Xcat[self.idx])
+        return model.s_all
 
     def metrics(self, model=None, s=None, t=0.5):
-        s = self.scores(model) if s is None else s
-        p = self.p
-        cost = float(np.mean(np.where(s >= t, 1 - p, p)))       # coût 1:1 attendu par profil
+        s = model.s_all if s is None else s
+        n, p = self.cnt, self.p
+        keep = n > 0
+        s, n, p = s[keep], n[keep], p[keep]
+        cost = float(np.sum(n * np.where(s >= t, 1 - p, p)) / self.M)  # coût 1:1 attendu par profil
+        wp, wn = n * p, n * (1 - p)
         o = np.argsort(s, kind="mergesort")
-        ps, ns = p[o], (1 - p)[o]
-        below = np.concatenate([[0.0], np.cumsum(ns)[:-1]])      # poids négatif strictement en dessous
-        auc = float((ps * below).sum() / (ps.sum() * ns.sum() - (ps * ns).sum()))
+        ss, wp, wn = s[o], wp[o], wn[o]
+        # groupes de scores égaux (copies d'une même ligne, ou lignes de même score) : égalités
+        # comptées 1/2
+        u, start = np.unique(ss, return_index=True)
+        gp, gn = np.add.reduceat(wp, start), np.add.reduceat(wn, start)
+        below = np.concatenate([[0.0], np.cumsum(gn)[:-1]])
+        num = np.sum(gp * below) + 0.5 * np.sum(gp * gn)
+        # paires d'un individu avec lui-même exclues : poids p(1-p) par copie, comptées 1/2 dans
+        # les égalités
+        selfp = np.sum(n * p * (1 - p))
+        auc = float((num - 0.5 * selfp) / (gp.sum() * gn.sum() - selfp))
         return {"auc": auc, "cost": cost}
 
 
@@ -229,7 +324,8 @@ def _midrank(x):
 
 
 def delong_paired(y, s1, s2):
-    """AUC de s1 et s2, différence s2 - s1 et son écart-type (DeLong 1988, algorithme de Sun et Xu 2014)."""
+    """AUC de s1 et s2, différence s2 - s1 et son écart-type (DeLong 1988, algorithme de Sun et Xu
+    2014)."""
     y = np.asarray(y).astype(bool)
     m, n = int(y.sum()), int((~y).sum())
     aucs, V10, V01 = [], [], []
@@ -265,22 +361,27 @@ def gates(y, s_champ, s_chal, t=0.5, threshold=0.70):
     G0_abs   : règle actuelle du pipeline : AUC(challenger) >= 0,70 (src/promote.py) ;
     G1_naive : AUC(challenger) > AUC(champion) ;
     G2_margin: AUC(challenger) >= AUC(champion) + 0,01 ;
-    G3_noninf: proposée : G0 et non-infériorité appariée unilatérale à 5 % sur l'AUC (marge 0,01, DeLong)
+    G3_noninf: proposée : G0 et non-infériorité appariée unilatérale à 5 % sur l'AUC (marge 0,01,
+    DeLong)
                et sur le coût métier par profil (marge 0,01, test t apparié) ;
     G4_super : proposée, plus stricte : G0 et supériorité appariée sur l'AUC (DeLong, p < 0,05).
     """
     a1, a2, d, se = delong_paired(y, s_champ, s_chal)
     c1 = np.where(s_champ >= t, 1 - y, y)
     c2 = np.where(s_chal >= t, 1 - y, y)
-    dc = c2 - c1                                           # > 0 : le challenger coûte plus
+    dc = c2 - c1  # > 0 : le challenger coûte plus
     sc = dc.std(ddof=1) / np.sqrt(len(dc)) if dc.std() > 0 else 1e-12
     z = norm.ppf(1 - ALPHA)
     ni_auc = d - z * se > -NI_AUC
     ni_cost = dc.mean() + z * sc < NI_COST
     g0 = a2 >= threshold
-    return {"G0_abs": g0, "G1_naive": a2 > a1, "G2_margin": a2 >= a1 + MARGIN,
-            "G3_noninf": bool(g0 and ni_auc and ni_cost), "G4_super": bool(g0 and (d - z * se > 0))}, \
-        {"auc_champ": a1, "auc_chal": a2, "dauc": d, "se": se, "dcost": float(dc.mean())}
+    return {
+        "G0_abs": g0,
+        "G1_naive": a2 > a1,
+        "G2_margin": a2 >= a1 + MARGIN,
+        "G3_noninf": bool(g0 and ni_auc and ni_cost),
+        "G4_super": bool(g0 and (d - z * se > 0)),
+    }, {"auc_champ": a1, "auc_chal": a2, "dauc": d, "se": se, "dcost": float(dc.mean())}
 
 
 # ---------------------------------------------------------------- dérive
@@ -294,7 +395,8 @@ def _psi(pr, pc):
 
 
 def drift_columns(d: Data, ref_idx, cur_idx):
-    """Pour chaque colonne : p-value (KS ou chi2) et PSI, comme src/detect_drift.py ; plus le nombre de cases."""
+    """Pour chaque colonne : p-value (KS ou chi2) et PSI, comme src/detect_drift.py ; plus le
+    nombre de cases."""
     out = []
     for j in range(d.D_num.shape[1]):
         r, c = d.D_num[ref_idx, j], d.D_num[cur_idx, j]
@@ -305,7 +407,7 @@ def drift_columns(d: Data, ref_idx, cur_idx):
         hr = np.histogram(r, edges)[0] / len(r)
         hc = np.histogram(c, edges)[0] / len(c)
         out.append((ks_2samp(r, c).pvalue, _psi(hr, hc), len(edges) - 1))
-    for codes, k in zip(d.D_cat, d.D_cat_k):
+    for codes, k in zip(d.D_cat, d.D_cat_k, strict=True):
         r, c = codes[ref_idx], codes[cur_idx]
         cr, cc = np.bincount(r, minlength=k), np.bincount(c, minlength=k)
         keep = (cr + cc) > 0
@@ -318,9 +420,12 @@ def drift_columns(d: Data, ref_idx, cur_idx):
 def drift_rules(cols, n_ref, n_cur):
     """R0 : règle actuelle (p < 0,05 et PSI >= 0,25 ; lot en dérive si >= 10 % des colonnes).
 
-    R1 : proposée, PSI calibré sur la taille : sous H0, PSI·n_ref·n_cur/(n_ref+n_cur) suit approx. un chi2 à k-1
-         degrés de liberté (PSI = divergence de Jeffreys entre histogrammes) ; une colonne dérive si son PSI dépasse
-         le quantile 1 - 0,05/C de cette loi (Bonferroni sur C colonnes) ET le seuil de magnitude 0,10 ;
+    R1 : proposée, PSI calibré sur la taille : sous H0, PSI·n_ref·n_cur/(n_ref+n_cur) suit approx.
+    un chi2 à k-1
+         degrés de liberté (PSI = divergence de Jeffreys entre histogrammes) ; une colonne dérive
+         si son PSI dépasse
+         le quantile 1 - 0,05/C de cette loi (Bonferroni sur C colonnes) ET le seuil de magnitude
+         0,10 ;
          lot en dérive si >= 10 % des colonnes.
     """
     p, psi, k = cols[:, 0], cols[:, 1], cols[:, 2]
@@ -328,17 +433,26 @@ def drift_rules(cols, n_ref, n_cur):
     neff = n_ref * n_cur / (n_ref + n_cur)
     q = chi2.ppf(1 - 0.05 / len(psi), k - 1) / neff
     r1 = np.mean((psi > q) & (psi >= 0.10)) >= SHARE
-    return {"R0": bool(r0), "R1": bool(r1), "max_psi": float(psi.max()), "share_r0": float(np.mean((p < KS_ALPHA) & (psi >= PSI_T)))}
+    return {
+        "R0": bool(r0),
+        "R1": bool(r1),
+        "max_psi": float(psi.max()),
+        "share_r0": float(np.mean((p < KS_ALPHA) & (psi >= PSI_T))),
+    }
 
 
 def perf_rules(y_ref, s_ref, y_cur, s_cur, s_cur_unlab=None, t=0.5, margin=0.02):
-    """R2 : estimation sans étiquettes (CBPE) : coût attendu sous les probabilités du modèle, lot contre référence ;
+    """R2 : estimation sans étiquettes (CBPE) : coût attendu sous les probabilités du modèle, lot
+    contre référence ;
        alarme si l'écart dépasse `margin` (0,02 par profil).
-    R3 : étiquettes du lot disponibles (avec délai) : test unilatéral (z, 5 %) que le coût observé du lot dépasse
+    R3 : étiquettes du lot disponibles (avec délai) : test unilatéral (z, 5 %) que le coût observé
+    du lot dépasse
          celui de la référence de plus de 0 ; alarme si significatif ET écart observé >= `margin`.
     """
+
     def cbpe(s):
         return np.mean(np.where(s >= t, 1 - s, s))
+
     r2 = cbpe(s_cur if s_cur_unlab is None else s_cur_unlab) - cbpe(s_ref) >= margin
     c_ref = np.where(s_ref >= t, 1 - y_ref, y_ref)
     c_cur = np.where(s_cur >= t, 1 - y_cur, y_cur)
